@@ -1,0 +1,76 @@
+{
+  "events": [
+    {
+      "station": "firth",
+      "at": 118,
+      "apex": "tidal.test.",
+      "query": {
+        "name": "www.tidal.test.",
+        "kind": "A"
+      }
+    },
+    {
+      "station": "shoal",
+      "at": 132,
+      "apex": "tidal.test.",
+      "query": {
+        "name": "www.tidal.test.",
+        "kind": "A"
+      }
+    },
+    {
+      "station": "shoal",
+      "at": 149,
+      "apex": "tidal.test.",
+      "query": {
+        "name": "www.tidal.test.",
+        "kind": "AAAA"
+      }
+    },
+    {
+      "station": "shoal",
+      "at": 157,
+      "apex": "tidal.test.",
+      "query": {
+        "name": "www.tidal.test.",
+        "kind": "A"
+      }
+    },
+    {
+      "station": "shoal",
+      "at": 158,
+      "apex": "tidal.test.",
+      "query": {
+        "name": "www.tidal.test.",
+        "kind": "A"
+      }
+    },
+    {
+      "station": "firth",
+      "at": 160,
+      "apex": "tidal.test.",
+      "query": {
+        "name": "absent.dock.tidal.test.",
+        "kind": "A"
+      }
+    },
+    {
+      "station": "shoal",
+      "at": 180,
+      "apex": "tidal.test.",
+      "query": {
+        "name": "absent.dock.tidal.test.",
+        "kind": "AAAA"
+      }
+    },
+    {
+      "station": "shoal",
+      "at": 205,
+      "apex": "tidal.test.",
+      "query": {
+        "name": "absent.dock.tidal.test.",
+        "kind": "AAAA"
+      }
+    }
+  ]
+}

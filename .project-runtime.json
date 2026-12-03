@@ -1,0 +1,55 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "build_command": "python3 -m compileall -q nametide",
+  "run_command": "python3 -m nametide",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "installation",
+      "command": "python3 -m nametide.check setup"
+    },
+    {
+      "workflow_id": "images",
+      "command": "python3 -m nametide.check images"
+    },
+    {
+      "workflow_id": "publication",
+      "command": "python3 -m nametide.check publication"
+    },
+    {
+      "workflow_id": "authority",
+      "command": "python3 -m nametide.check authority"
+    },
+    {
+      "workflow_id": "delegation",
+      "command": "python3 -m nametide.check delegation"
+    },
+    {
+      "workflow_id": "aliases",
+      "command": "python3 -m nametide.check aliases"
+    },
+    {
+      "workflow_id": "changes",
+      "command": "python3 -m nametide.check changes"
+    },
+    {
+      "workflow_id": "cache",
+      "command": "python3 -m nametide.check cache"
+    },
+    {
+      "workflow_id": "handoff",
+      "command": "python3 -m nametide.check handoff"
+    },
+    {
+      "workflow_id": "verification",
+      "command": "python3 -m nametide.check verification"
+    }
+  ]
+}

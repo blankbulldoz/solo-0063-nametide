@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>名汐 · DNS 发布演练</title>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/layout.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>名汐</strong><span>权威 DNS 发布演练</span></div></div><label class="workspace">工作区 <select id="bench" aria-label="工作区"></select></label></header>
+  <main>
+    <div class="title-row"><div><p id="bench-name" class="eyebrow">权威区工作区</p><h1 id="screen-title">权威探测</h1></div><p id="facts" class="facts" aria-live="polite"></p></div>
+    <nav id="tabs" aria-label="演练视图">
+      <button type="button" data-view="probe" aria-current="page">权威探测</button>
+      <button type="button" data-view="release">版本与发布</button>
+      <button type="button" data-view="compare">候选对照</button>
+      <button type="button" data-view="cache">缓存回放</button>
+      <button type="button" data-view="handoff">交接核验</button>
+    </nav>
+    <p id="notice" role="status" hidden></p>
+    <section id="probe" class="screen">
+      <div class="panel controls">
+        <h2>查询条件</h2>
+        <form id="probe-form" class="fields query-fields">
+          <label>权威站点<select name="station" data-stations></select></label>
+          <label>演练秒<input name="at" type="number" min="0" max="2147483647" value="130" required></label>
+          <label>起始权威区<input name="apex" list="known-zones" value="tidal.test." required></label>
+          <label>查询名称<input name="name" value="www.tidal.test." required></label>
+          <label>类型<select name="kind"><option>A</option><option>AAAA</option><option>CNAME</option><option>NS</option><option>TXT</option></select></label>
+          <label>观察方式<select name="mode"><option value="chain">跟随本地别名</option><option value="authority">单跳权威</option></select></label>
+          <button class="primary" type="submit">执行探测</button>
+        </form>
+      </div>
+      <div class="probe-grid"><section class="panel"><h2>查询路径</h2><div id="probe-results" class="stack" aria-live="polite"></div></section>
+        <aside class="panel timeline-panel"><h2>站点发布时间线</h2><div id="timeline" class="stack"></div></aside></div>
+    </section>
+    <section id="release" class="screen" hidden>
+      <div class="probe-grid"><section class="panel"><h2>区版本库存</h2><div id="images" class="scroll-table"></div></section><aside class="panel"><h2>站点发布时间线</h2><div id="release-timeline" class="stack"></div></aside></div>
+      <div class="two-panels">
+        <section class="panel"><h2>封存区版本</h2><form id="image-form" class="stack"><label>区映像 JSON<textarea name="image" rows="11" required></textarea></label><button class="primary" type="submit">封存映像</button></form></section>
+        <section class="panel"><h2>追加整批发布</h2><form id="release-form" class="stack"><div id="release-items" class="stack"></div><div class="buttons"><button type="button" id="add-release">增加站点发布项</button><button class="primary" type="submit">确认整批发布</button></div></form></section>
+      </div>
+      <details class="panel"><summary>导入独立演练</summary><form id="import-form" class="stack"><label>工作区 JSON<textarea name="document" rows="7" required></textarea></label><div class="buttons"><button type="button" id="load-import">填入内置样例</button><button type="submit" class="primary">安装工作区</button></div></form></details>
+    </section>
+    <section id="compare" class="screen" hidden>
+      <section class="panel"><h2>候选与探针</h2><form id="compare-form" class="stack">
+        <div class="fields compare-fields">
+          <label>权威站点<select name="station" data-stations></select></label>
+          <label>演练秒<input name="at" type="number" min="0" max="2147483647" value="119" required></label>
+          <label>起始权威区<input name="apex" list="known-zones" value="tidal.test." required></label>
+          <label>候选区版本<select name="candidate" data-images></select></label>
+        </div>
+        <label>探针，一行一个查询名和类型<textarea name="queries" rows="6" required>www.tidal.test. A
+new.tidal.test. A
+dock.tidal.test. A
+missing.dock.tidal.test. A
+api.dock.tidal.test. A
+edge.relay.tidal.test. A</textarea></label>
+        <div class="buttons"><button type="submit" class="primary">对照答案</button><button type="submit" name="seal" value="yes">封存交接件</button></div>
+      </form></section>
+      <section class="panel"><h2>查询对照矩阵</h2><div id="matrix-results" aria-live="polite"></div></section>
+    </section>
+    <section id="cache" class="screen" hidden>
+      <section class="panel"><h2>递归观察事件</h2><form id="cache-form" class="stack"><label>每行填写 秒、站点、起始区、名称、类型<textarea name="events" rows="8" required>118 firth tidal.test. www.tidal.test. A
+132 shoal tidal.test. www.tidal.test. A
+157 shoal tidal.test. www.tidal.test. A
+158 shoal tidal.test. www.tidal.test. A
+160 firth tidal.test. absent.dock.tidal.test. A
+180 shoal tidal.test. absent.dock.tidal.test. AAAA
+205 shoal tidal.test. absent.dock.tidal.test. AAAA</textarea></label><button class="primary" type="submit">回放观察</button></form></section>
+      <section class="panel"><h2>缓存时间表</h2><div id="cache-results" class="scroll-table" aria-live="polite"></div></section>
+    </section>
+    <section id="handoff" class="screen" hidden>
+      <section class="panel"><h2>核验输入</h2><form id="verify-form" class="stack"><label>交接件 JSON<textarea name="capsule" rows="9" required></textarea></label><div class="buttons"><button class="primary" type="submit">核验并重算</button><button type="button" id="download">下载当前交接件</button></div></form></section>
+      <section class="panel"><h2>复核结果</h2><output id="verify-results" aria-live="polite"></output></section>
+    </section>
+    <datalist id="known-zones"></datalist>
+  </main>
+</body>
+</html>

@@ -1,0 +1,310 @@
+{
+  "name": "名汐 Nametide",
+  "description": "权威 DNS 站点发布与缓存观察的 Web 演练台",
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "wire",
+      "path": "nametide/web/http.py",
+      "responsibility": "HTTP 边界",
+      "owned_facts": "限长 JSON 及本机来源",
+      "consumers": "web/routes"
+    },
+    {
+      "id": "console",
+      "path": "static/app.js",
+      "responsibility": "浏览器工作台",
+      "owned_facts": "当前工作区、查询参数、输出面板",
+      "consumers": "HTTP JSON 接口"
+    },
+    {
+      "id": "catalog",
+      "path": "nametide/lab/install.py",
+      "responsibility": "演练导入",
+      "owned_facts": "站点名册和版本标签映射",
+      "consumers": "持久层和浏览器"
+    },
+    {
+      "id": "zone",
+      "path": "nametide/zone/image.py",
+      "responsibility": "权威区建模",
+      "owned_facts": "规范化版本和 RRset 不变量",
+      "consumers": "区版本集、名称树和交接"
+    },
+    {
+      "id": "tree",
+      "path": "nametide/zone/index.py",
+      "responsibility": "名称索引",
+      "owned_facts": "可见所有者、空非终端、委派候选",
+      "consumers": "权威应答"
+    },
+    {
+      "id": "authority",
+      "path": "nametide/authority/lookup.py",
+      "responsibility": "权威答复",
+      "owned_facts": "通配来源、否定种类和证据",
+      "consumers": "探测、别名和对照矩阵"
+    },
+    {
+      "id": "alias",
+      "path": "nametide/authority/chain.py",
+      "responsibility": "别名跟随",
+      "owned_facts": "跳序、最小有效时长和终止状态",
+      "consumers": "探测、对照和缓存"
+    },
+    {
+      "id": "archive",
+      "path": "nametide/store/archive.py",
+      "responsibility": "映像版本集",
+      "owned_facts": "内容地址及可下载区版本",
+      "consumers": "发布和只读候选"
+    },
+    {
+      "id": "timeline",
+      "path": "nametide/store/timeline.py",
+      "responsibility": "站点发布",
+      "owned_facts": "站点及区时间轴、发布组代次和序列检查",
+      "consumers": "区视图、值班面板"
+    },
+    {
+      "id": "view",
+      "path": "nametide/store/view.py",
+      "responsibility": "站点时点视图",
+      "owned_facts": "指定站点和秒的固定区映像集合",
+      "consumers": "权威探测和候选对照"
+    },
+    {
+      "id": "cache",
+      "path": "nametide/resolver.py",
+      "responsibility": "递归观察者",
+      "owned_facts": "缓存范围、过期、取数来源",
+      "consumers": "回放时间表"
+    },
+    {
+      "id": "compare",
+      "path": "nametide/lab/compare.py",
+      "responsibility": "候选对照",
+      "owned_facts": "同一时点下的答案投影和来源变化",
+      "consumers": "值班工程师与交接件"
+    },
+    {
+      "id": "handoff",
+      "path": "nametide/lab/receipt.py",
+      "responsibility": "交接封存与复核",
+      "owned_facts": "冻结站点视图、探针和重算摘要",
+      "consumers": "异机复核与版本集"
+    },
+    {
+      "id": "database",
+      "path": "nametide/store/database.py",
+      "responsibility": "演练存储",
+      "owned_facts": "读快照与原子写入边界",
+      "consumers": "导入、封存、时间线和交接"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "installation",
+      "name": "安装独立演练",
+      "entry": "POST /api/benches",
+      "success": "区和站点一次写入，可查到初始代次",
+      "failure": "期末有冲突的导入不留下工作区",
+      "module_ids": [
+        "wire",
+        "catalog",
+        "zone",
+        "timeline",
+        "database"
+      ],
+      "verification": "python3 -m nametide.check setup",
+      "steps": [
+        "POST /api/benches",
+        "区和站点一次写入，可查到初始代次"
+      ]
+    },
+    {
+      "id": "images",
+      "name": "封存权威区版本",
+      "entry": "POST /api/benches/{bench}/images",
+      "success": "规范化等价版本共用内容地址",
+      "failure": "别名与其他记录共存被拒绝",
+      "module_ids": [
+        "wire",
+        "zone",
+        "archive",
+        "database"
+      ],
+      "verification": "python3 -m nametide.check images",
+      "steps": [
+        "POST /api/benches/{bench}/images",
+        "规范化等价版本共用内容地址"
+      ]
+    },
+    {
+      "id": "publication",
+      "name": "批量追加站点发布",
+      "entry": "POST /api/benches/{bench}/releases",
+      "success": "同批站点都可从各自时间边界看到相应版本",
+      "failure": "旧代次、错误序列或非递增刻度阻断整批",
+      "module_ids": [
+        "wire",
+        "archive",
+        "timeline",
+        "database",
+        "view",
+        "authority"
+      ],
+      "verification": "python3 -m nametide.check publication",
+      "steps": [
+        "POST /api/benches/{bench}/releases",
+        "同批站点都可从各自时间边界看到相应版本"
+      ]
+    },
+    {
+      "id": "authority",
+      "name": "探测权威答复",
+      "entry": "POST /api/benches/{bench}/observe（authority）",
+      "success": "报告精确/通配和否定种类及溯源",
+      "failure": "明确区外或未服务，避免混入本区否定",
+      "module_ids": [
+        "wire",
+        "view",
+        "tree",
+        "authority"
+      ],
+      "verification": "python3 -m nametide.check authority",
+      "steps": [
+        "POST /api/benches/{bench}/observe（authority）",
+        "报告精确/通配和否定种类及溯源"
+      ]
+    },
+    {
+      "id": "delegation",
+      "name": "核对父子区边界",
+      "entry": "POST /api/benches/{bench}/observe（父区与子区）",
+      "success": "父区引荐与实际子区数据可区分",
+      "failure": "外域或深层被遮蔽数据不混入可见回答",
+      "module_ids": [
+        "wire",
+        "view",
+        "tree",
+        "authority"
+      ],
+      "verification": "python3 -m nametide.check delegation",
+      "steps": [
+        "POST /api/benches/{bench}/observe（父区与子区）",
+        "父区引荐与实际子区数据可区分"
+      ]
+    },
+    {
+      "id": "aliases",
+      "name": "跨区跟随别名",
+      "entry": "POST /api/benches/{bench}/observe（chain）",
+      "success": "给出逐跳固定区版本和最短有效 TTL",
+      "failure": "区别循环、外部目标、引荐和区内名称缺失",
+      "module_ids": [
+        "wire",
+        "view",
+        "authority",
+        "alias"
+      ],
+      "verification": "python3 -m nametide.check aliases",
+      "steps": [
+        "POST /api/benches/{bench}/observe（chain）",
+        "给出逐跳固定区版本和最短有效 TTL"
+      ]
+    },
+    {
+      "id": "changes",
+      "name": "按探针对照候选区",
+      "entry": "POST /api/benches/{bench}/compare",
+      "success": "同批展示基准与候选的 DNS 或来源证据差异",
+      "failure": "候选区未在站点服务时拒绝对照",
+      "module_ids": [
+        "wire",
+        "archive",
+        "view",
+        "alias",
+        "compare"
+      ],
+      "verification": "python3 -m nametide.check changes",
+      "steps": [
+        "POST /api/benches/{bench}/compare",
+        "同批展示基准与候选的 DNS 或来源证据差异"
+      ]
+    },
+    {
+      "id": "cache",
+      "name": "递归观察时序回放",
+      "entry": "POST /api/benches/{bench}/replay",
+      "success": "辨别跨站命中、原始取数和准确的过期秒",
+      "failure": "倒序输入或未知站点拒绝执行",
+      "module_ids": [
+        "wire",
+        "view",
+        "authority",
+        "alias",
+        "cache"
+      ],
+      "verification": "python3 -m nametide.check cache",
+      "steps": [
+        "POST /api/benches/{bench}/replay",
+        "辨别跨站命中、原始取数和准确的过期秒"
+      ]
+    },
+    {
+      "id": "handoff",
+      "name": "封存并下载交接件",
+      "entry": "POST /api/benches/{bench}/handoffs 与 GET 摘要入口",
+      "success": "等价封存可归档并按摘要取回",
+      "failure": "输入错误或超出字节范围时不持久化",
+      "module_ids": [
+        "wire",
+        "view",
+        "compare",
+        "handoff",
+        "database"
+      ],
+      "verification": "python3 -m nametide.check handoff",
+      "steps": [
+        "POST /api/benches/{bench}/handoffs 与 GET 摘要入口",
+        "等价封存可归档并按摘要取回"
+      ]
+    },
+    {
+      "id": "verification",
+      "name": "异机重算交接件",
+      "entry": "POST /api/verify",
+      "success": "空库可验证摘要并导出重算对照",
+      "failure": "外层或结果改变均拒绝",
+      "module_ids": [
+        "wire",
+        "zone",
+        "authority",
+        "compare",
+        "handoff"
+      ],
+      "verification": "python3 -m nametide.check verification",
+      "steps": [
+        "POST /api/verify",
+        "空库可验证摘要并导出重算对照"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "state_machine",
+      "resource_lifecycle",
+      "error_propagation",
+      "concurrency",
+      "versioning_audit",
+      "atomic_write",
+      "export_freeze",
+      "time_semantics",
+      "idempotency",
+      "policy_rules",
+      "lineage",
+      "snapshot_consistency"
+    ]
+  }
+}

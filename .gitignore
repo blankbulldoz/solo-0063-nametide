@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+.nametide/
+.DS_Store

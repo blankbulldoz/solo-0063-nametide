@@ -1,0 +1,1971 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "网络相关",
+  "supported_task_types": [
+    "功能开发",
+    "功能优化",
+    "质量保障",
+    "技术讨论",
+    "问题排查与诊断"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "已有独立区视图、委派、缓存和候选查询，可组合成新网络演练入口。",
+      "source_anchors": [
+        "nametide/lab/compare.py",
+        "nametide/authority/referral.py",
+        "nametide/resolver.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "通过规定业务路径与拒绝路径的验证，当前没有确认可复现且合格的缺陷。",
+      "source_anchors": [
+        "nametide/check.py"
+      ]
+    },
+    "代码重构": {
+      "status": "unsupported",
+      "reason": "权威选择、索引和时间视图已有独立边界。尚无必须重新分配职责且能证明困难级行为保持的目标。",
+      "source_anchors": [
+        "nametide/authority/lens.py",
+        "nametide/store/view.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "存在可扩展的完整缓存、候选对照和发布操作。",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/lab/compare.py",
+        "nametide/store/timeline.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "只使用 Python 标准库与单版本 SQLite 格式，未找到明确旧端迁移和交叉读写承诺。",
+      "source_anchors": [
+        "nametide/store/database.py",
+        "nametide/web/server.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "别名路径结果与发布落盘边界包含需要独立推导的行为。",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/store/timeline.py",
+        "nametide/store/database.py"
+      ]
+    },
+    "项目维护": {
+      "status": "unsupported",
+      "reason": "现有 HTTP 结果和复核口径尚无独立困难级手册或版本维护问题。",
+      "source_anchors": [
+        "nametide/lab/receipt.py",
+        "nametide/web/routes.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "名称树构建与候选并行视图留下索引共享和历史证据一致性的设计空间。",
+      "source_anchors": [
+        "nametide/authority/lens.py",
+        "nametide/zone/index.py",
+        "nametide/lab/compare.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "潮线存在真实的演练失配时段，可用别名跳转、父区引荐和缓存记录对照。共用分析名额分给技术讨论。",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/lab/inspect.py",
+        "nametide/authority/chain.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "仅管理本机合成观察服务，缺少需要工程级运维取舍的真实部署约束。",
+      "source_anchors": [
+        "nametide/web/server.py",
+        "nametide/web/seed.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "现有交接件已给出固定站点视图、探针和重算结论，未发现独立外部决策材料。",
+      "source_anchors": [
+        "nametide/lab/receipt.py",
+        "nametide/store/handoffs.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "技术讨论": 15,
+      "问题排查与诊断": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "bench",
+      "label": "演练工作区",
+      "relations": [
+        "包含站点、区版本集、发布时间线及交接件"
+      ],
+      "invariants": [
+        "各工作区独立，代次只在整批发布时递增"
+      ]
+    },
+    {
+      "id": "station",
+      "label": "权威站点",
+      "relations": [
+        "发布事件的服务端点"
+      ],
+      "invariants": [
+        "站点只接受本工作区发布"
+      ]
+    },
+    {
+      "id": "image",
+      "label": "权威区映像",
+      "relations": [
+        "由区顶点、SOA、序列与 RRset 构成"
+      ],
+      "invariants": [
+        "内容地址可重复计算且不覆盖旧映像"
+      ]
+    },
+    {
+      "id": "rrset",
+      "label": "同类型资源记录集",
+      "relations": [
+        "归属区中的所有者名称"
+      ],
+      "invariants": [
+        "同名同类型唯一，别名独占所有者"
+      ]
+    },
+    {
+      "id": "owner",
+      "label": "查询名称节点",
+      "relations": [
+        "可由后代记录产生空非终端"
+      ],
+      "invariants": [
+        "所属关系按标签边界判断，存在性与记录集非同义"
+      ]
+    },
+    {
+      "id": "cut",
+      "label": "子区委派",
+      "relations": [
+        "父区 NS 定义边界和附加地址线索"
+      ],
+      "invariants": [
+        "先经过父区的首个委派边界"
+      ]
+    },
+    {
+      "id": "release",
+      "label": "站点发布事件",
+      "relations": [
+        "绑定站点、区映像与生效秒"
+      ],
+      "invariants": [
+        "同站同区严格递增，发布组原子"
+      ]
+    },
+    {
+      "id": "question",
+      "label": "DNS 探针",
+      "relations": [
+        "起点为已服务区，输入为名字和类型"
+      ],
+      "invariants": [
+        "按名称规范化区分否定种类"
+      ]
+    },
+    {
+      "id": "hop",
+      "label": "别名路径单跳",
+      "relations": [
+        "依赖当前站点视图和目标区"
+      ],
+      "invariants": [
+        "每跳保留来源，可区分环与上限"
+      ]
+    },
+    {
+      "id": "cache-entry",
+      "label": "递归缓存条目",
+      "relations": [
+        "来源回答在观察者内保留到过期"
+      ],
+      "invariants": [
+        "当前秒小于到期秒才有效"
+      ]
+    },
+    {
+      "id": "matrix",
+      "label": "查询对照矩阵",
+      "relations": [
+        "相同探针比较基准视图和覆盖候选"
+      ],
+      "invariants": [
+        "候选不能改写任何站点发布时间线"
+      ]
+    },
+    {
+      "id": "handoff",
+      "label": "DNS 交接件",
+      "relations": [
+        "封存完整对照输入与摘要"
+      ],
+      "invariants": [
+        "可脱离原库核验结果"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "bench",
+      "states": [
+        "missing",
+        "staged",
+        "installed",
+        "rejected"
+      ],
+      "transitions": [
+        "missing->staged",
+        "staged->installed",
+        "staged->rejected"
+      ],
+      "invariants": [
+        "失败不留下工作区"
+      ]
+    },
+    {
+      "subject": "image",
+      "states": [
+        "unsealed",
+        "sealed",
+        "referenced"
+      ],
+      "transitions": [
+        "unsealed->sealed",
+        "sealed->referenced"
+      ],
+      "invariants": [
+        "已封存内容保持不可变"
+      ]
+    },
+    {
+      "subject": "release",
+      "states": [
+        "proposed",
+        "scheduled",
+        "serving",
+        "superseded",
+        "rejected"
+      ],
+      "transitions": [
+        "proposed->scheduled",
+        "proposed->rejected",
+        "scheduled->serving",
+        "serving->superseded"
+      ],
+      "invariants": [
+        "生效点包含该秒，历史按时点重建"
+      ]
+    },
+    {
+      "subject": "hop",
+      "states": [
+        "query",
+        "alias",
+        "terminal"
+      ],
+      "transitions": [
+        "query->alias",
+        "alias->query",
+        "query->terminal",
+        "alias->terminal"
+      ],
+      "invariants": [
+        "已有跳记录一直保留，环与上限可判断"
+      ]
+    },
+    {
+      "subject": "cache-entry",
+      "states": [
+        "cold",
+        "warm",
+        "expired",
+        "uncacheable"
+      ],
+      "transitions": [
+        "cold->warm",
+        "cold->uncacheable",
+        "warm->expired",
+        "expired->warm"
+      ],
+      "invariants": [
+        "到期不可复用，由新查询补充"
+      ]
+    },
+    {
+      "subject": "handoff",
+      "states": [
+        "computed",
+        "sealed",
+        "verified",
+        "invalid"
+      ],
+      "transitions": [
+        "computed->sealed",
+        "sealed->verified",
+        "sealed->invalid"
+      ],
+      "invariants": [
+        "两段摘要分别标识完整性与重算一致性"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "安装独立演练",
+      "occupied_by": [
+        "installation"
+      ],
+      "available": true
+    },
+    {
+      "family": "封存权威区版本",
+      "occupied_by": [
+        "images"
+      ],
+      "available": true
+    },
+    {
+      "family": "批量追加站点发布",
+      "occupied_by": [
+        "publication"
+      ],
+      "available": true
+    },
+    {
+      "family": "探测权威答复",
+      "occupied_by": [
+        "authority"
+      ],
+      "available": true
+    },
+    {
+      "family": "核对父子区边界",
+      "occupied_by": [
+        "delegation"
+      ],
+      "available": true
+    },
+    {
+      "family": "跨区跟随别名",
+      "occupied_by": [
+        "aliases"
+      ],
+      "available": true
+    },
+    {
+      "family": "按探针对照候选区",
+      "occupied_by": [
+        "changes"
+      ],
+      "available": true
+    },
+    {
+      "family": "递归观察时序回放",
+      "occupied_by": [
+        "cache"
+      ],
+      "available": true
+    },
+    {
+      "family": "封存并下载交接件",
+      "occupied_by": [
+        "handoff"
+      ],
+      "available": true
+    },
+    {
+      "family": "异机重算交接件",
+      "occupied_by": [
+        "verification"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "bundle",
+      "anchor": "nametide/lab/install.py",
+      "entry": "POST /api/benches",
+      "distinct_outcome": "写入失败后查不到新工作区",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "identities",
+      "anchor": "nametide/zone/image.py",
+      "entry": "POST /api/benches/{bench}/images",
+      "distinct_outcome": "重排指纹不变，别名同名不通过",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "serials",
+      "anchor": "nametide/zone/serial.py",
+      "entry": "POST /api/benches/{bench}/releases",
+      "distinct_outcome": "FFFFFFFF 后 0 能发布，半圈失败",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "stagger",
+      "anchor": "nametide/store/timeline.py",
+      "entry": "POST /api/benches/{bench}/releases",
+      "distinct_outcome": "同一秒不同站点读到不同版本",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "atomic",
+      "anchor": "nametide/store/timeline.py",
+      "entry": "POST /api/benches/{bench}/releases",
+      "distinct_outcome": "末条冲突时全部发布时间线保留原状",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "synthesis",
+      "anchor": "nametide/authority/lookup.py",
+      "entry": "POST /api/benches/{bench}/observe（authority）",
+      "distinct_outcome": "报告改写的所有者和原通配 RRset 源",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "shadow",
+      "anchor": "nametide/zone/index.py",
+      "entry": "POST /api/benches/{bench}/observe（authority）",
+      "distinct_outcome": "已存在的空节点阻挡父级通配",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "negative_answer",
+      "anchor": "nametide/authority/lookup.py",
+      "entry": "POST /api/benches/{bench}/observe（authority）",
+      "distinct_outcome": "空节点缺类型与子节点缺名称可区分",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "cuts",
+      "anchor": "nametide/authority/lookup.py",
+      "entry": "POST /api/benches/{bench}/observe（父区与子区）",
+      "distinct_outcome": "外层委派掩盖深一级父区数据",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "glue",
+      "anchor": "nametide/authority/referral.py",
+      "entry": "POST /api/benches/{bench}/observe（父区与子区）",
+      "distinct_outcome": "引荐只带指向本切区内受托端点的 A/AAAA",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "alias",
+      "anchor": "nametide/authority/chain.py",
+      "entry": "POST /api/benches/{bench}/observe（chain）",
+      "distinct_outcome": "同一别名在不同时点可落到不同终点",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "cycles",
+      "anchor": "nametide/authority/chain.py",
+      "entry": "POST /api/benches/{bench}/observe（chain）",
+      "distinct_outcome": "循环与无本地权威目标的终止分别可追溯",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "matrix",
+      "anchor": "nametide/lab/compare.py",
+      "entry": "POST /api/benches/{bench}/compare",
+      "distinct_outcome": "候选覆盖只影响预演结果，站点原值仍可探测",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "projection",
+      "anchor": "nametide/lab/compare.py",
+      "entry": "POST /api/benches/{bench}/compare",
+      "distinct_outcome": "区指纹变化时经相同投影的答案标为仅来源变化",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "duration",
+      "anchor": "nametide/lab/replay.py",
+      "entry": "POST /api/benches/{bench}/replay",
+      "distinct_outcome": "缓存到期秒精确改用该秒站点回答",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "negative",
+      "anchor": "nametide/resolver.py",
+      "entry": "POST /api/benches/{bench}/replay",
+      "distinct_outcome": "裸 NXDOMAIN 可跨类型命中，别名路径按类型",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "origin",
+      "anchor": "nametide/lab/replay.py",
+      "entry": "POST /api/benches/{bench}/replay",
+      "distinct_outcome": "请求站点变化仍呈现旧取数站点",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "seal",
+      "anchor": "nametide/lab/receipt.py",
+      "entry": "POST /api/benches/{bench}/handoffs 与 GET 摘要入口",
+      "distinct_outcome": "等价封存可按相同摘要取回",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "verify",
+      "anchor": "nametide/lab/receipt.py",
+      "entry": "POST /api/verify",
+      "distinct_outcome": "换探针重签外层仍无法通过原结果摘要",
+      "mechanism": "snapshot_consistency"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "installation",
+      "description": "导入的版本标签只在单次导入内解释，发布必须引用同一工作区的已封存内容",
+      "observable_failure": "期末有冲突的导入不留下工作区"
+    },
+    {
+      "workflow_id": "images",
+      "description": "输入顺序与大小写可变，区版本身份仍可被历史发布引用",
+      "observable_failure": "别名与其他记录共存被拒绝"
+    },
+    {
+      "workflow_id": "publication",
+      "description": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable_failure": "旧代次、错误序列或非递增刻度阻断整批"
+    },
+    {
+      "workflow_id": "authority",
+      "description": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable_failure": "明确区外或未服务，避免混入本区否定"
+    },
+    {
+      "workflow_id": "delegation",
+      "description": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable_failure": "外域或深层被遮蔽数据不混入可见回答"
+    },
+    {
+      "workflow_id": "aliases",
+      "description": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable_failure": "区别循环、外部目标、引荐和区内名称缺失"
+    },
+    {
+      "workflow_id": "changes",
+      "description": "区版本身份变化可能没有对外答案的变化",
+      "observable_failure": "候选区未在站点服务时拒绝对照"
+    },
+    {
+      "workflow_id": "cache",
+      "description": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable_failure": "倒序输入或未知站点拒绝执行"
+    },
+    {
+      "workflow_id": "handoff",
+      "description": "来源证据必须绑定在固定站点视图和查询顺序上",
+      "observable_failure": "输入错误或超出字节范围时不持久化"
+    },
+    {
+      "workflow_id": "verification",
+      "description": "完整性摘要相符仍可能与重算结果冲突",
+      "observable_failure": "外层或结果改变均拒绝"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "1-01-serials",
+      "task_type": "功能开发",
+      "capability_family": "批量追加站点发布",
+      "subject": "release",
+      "state": "序列回绕",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "FFFFFFFF 后 0 能发布，半圈失败",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "nametide/zone/serial.py",
+        "nametide/store/timeline.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "serials"
+    },
+    {
+      "id": "1-02-stagger",
+      "task_type": "功能开发",
+      "capability_family": "批量追加站点发布",
+      "subject": "station",
+      "state": "分站生效边界",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "同一秒不同站点读到不同版本",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/store/timeline.py",
+        "nametide/store/view.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "stagger"
+    },
+    {
+      "id": "1-03-atomic",
+      "task_type": "功能开发",
+      "capability_family": "批量追加站点发布",
+      "subject": "bench",
+      "state": "发布组代次",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "末条冲突时全部发布时间线保留原状",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "nametide/store/timeline.py",
+        "nametide/store/database.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "atomic"
+    },
+    {
+      "id": "1-04-synthesis",
+      "task_type": "功能开发",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "通配生成",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "报告改写的所有者和原通配 RRset 源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "synthesis"
+    },
+    {
+      "id": "1-05-shadow",
+      "task_type": "功能开发",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "空非终端",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "已存在的空节点阻挡父级通配",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/zone/index.py",
+        "nametide/authority/lookup.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "shadow"
+    },
+    {
+      "id": "1-06-negative_answer",
+      "task_type": "功能开发",
+      "capability_family": "探测权威答复",
+      "subject": "question",
+      "state": "否定答案",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "空节点缺类型与子节点缺名称可区分",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "negative_answer"
+    },
+    {
+      "id": "1-07-cuts",
+      "task_type": "功能开发",
+      "capability_family": "核对父子区边界",
+      "subject": "cut",
+      "state": "权威委派",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "外层委派掩盖深一级父区数据",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "cuts"
+    },
+    {
+      "id": "1-08-glue",
+      "task_type": "功能开发",
+      "capability_family": "核对父子区边界",
+      "subject": "rrset",
+      "state": "地址线索",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "引荐只带指向本切区内受托端点的 A/AAAA",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/authority/referral.py",
+        "nametide/zone/records.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "glue"
+    },
+    {
+      "id": "1-09-alias",
+      "task_type": "功能开发",
+      "capability_family": "跨区跟随别名",
+      "subject": "hop",
+      "state": "别名到目标区",
+      "invariant": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable": "同一别名在不同时点可落到不同终点",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/authority/lens.py"
+      ],
+      "workflow_ids": [
+        "aliases"
+      ],
+      "extension_seam_id": "alias"
+    },
+    {
+      "id": "1-10-cycles",
+      "task_type": "功能开发",
+      "capability_family": "跨区跟随别名",
+      "subject": "hop",
+      "state": "循环终止",
+      "invariant": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable": "循环与无本地权威目标的终止分别可追溯",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/authority/query.py"
+      ],
+      "workflow_ids": [
+        "aliases"
+      ],
+      "extension_seam_id": "cycles"
+    },
+    {
+      "id": "1-11-matrix",
+      "task_type": "功能开发",
+      "capability_family": "按探针对照候选区",
+      "subject": "matrix",
+      "state": "候选隔离",
+      "invariant": "区版本身份变化可能没有对外答案的变化",
+      "observable": "候选覆盖只影响预演结果，站点原值仍可探测",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/lab/compare.py",
+        "nametide/store/view.py"
+      ],
+      "workflow_ids": [
+        "changes"
+      ],
+      "extension_seam_id": "matrix"
+    },
+    {
+      "id": "1-12-projection",
+      "task_type": "功能开发",
+      "capability_family": "按探针对照候选区",
+      "subject": "question",
+      "state": "答案投影",
+      "invariant": "区版本身份变化可能没有对外答案的变化",
+      "observable": "区指纹变化时经相同投影的答案标为仅来源变化",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/lab/compare.py",
+        "nametide/authority/lookup.py"
+      ],
+      "workflow_ids": [
+        "changes"
+      ],
+      "extension_seam_id": "projection"
+    },
+    {
+      "id": "1-13-duration",
+      "task_type": "功能开发",
+      "capability_family": "递归观察时序回放",
+      "subject": "cache-entry",
+      "state": "时间边界",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "缓存到期秒精确改用该秒站点回答",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "duration"
+    },
+    {
+      "id": "1-14-negative",
+      "task_type": "功能开发",
+      "capability_family": "递归观察时序回放",
+      "subject": "question",
+      "state": "否定缓存范围",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "裸 NXDOMAIN 可跨类型命中，别名路径按类型",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/resolver.py",
+        "nametide/authority/chain.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "negative"
+    },
+    {
+      "id": "1-15-origin",
+      "task_type": "功能开发",
+      "capability_family": "递归观察时序回放",
+      "subject": "station",
+      "state": "回答来源",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "请求站点变化仍呈现旧取数站点",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "origin"
+    },
+    {
+      "id": "2-01-identities",
+      "task_type": "功能优化",
+      "capability_family": "封存权威区版本",
+      "subject": "image",
+      "state": "等价区映像",
+      "invariant": "输入顺序与大小写可变，区版本身份仍可被历史发布引用",
+      "observable": "重排指纹不变，别名同名不通过",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "nametide/zone/image.py",
+        "nametide/store/archive.py"
+      ],
+      "workflow_ids": [
+        "images"
+      ],
+      "extension_seam_id": "identities"
+    },
+    {
+      "id": "2-02-serials",
+      "task_type": "功能优化",
+      "capability_family": "批量追加站点发布",
+      "subject": "release",
+      "state": "序列回绕",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "FFFFFFFF 后 0 能发布，半圈失败",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "nametide/zone/serial.py",
+        "nametide/store/timeline.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "serials"
+    },
+    {
+      "id": "2-03-stagger",
+      "task_type": "功能优化",
+      "capability_family": "批量追加站点发布",
+      "subject": "station",
+      "state": "分站生效边界",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "同一秒不同站点读到不同版本",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/store/timeline.py",
+        "nametide/store/view.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "stagger"
+    },
+    {
+      "id": "2-04-atomic",
+      "task_type": "功能优化",
+      "capability_family": "批量追加站点发布",
+      "subject": "bench",
+      "state": "发布组代次",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "末条冲突时全部发布时间线保留原状",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "nametide/store/timeline.py",
+        "nametide/store/database.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "atomic"
+    },
+    {
+      "id": "2-05-synthesis",
+      "task_type": "功能优化",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "通配生成",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "报告改写的所有者和原通配 RRset 源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "synthesis"
+    },
+    {
+      "id": "2-06-shadow",
+      "task_type": "功能优化",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "空非终端",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "已存在的空节点阻挡父级通配",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/zone/index.py",
+        "nametide/authority/lookup.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "shadow"
+    },
+    {
+      "id": "2-07-negative_answer",
+      "task_type": "功能优化",
+      "capability_family": "探测权威答复",
+      "subject": "question",
+      "state": "否定答案",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "空节点缺类型与子节点缺名称可区分",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "negative_answer"
+    },
+    {
+      "id": "2-08-cuts",
+      "task_type": "功能优化",
+      "capability_family": "核对父子区边界",
+      "subject": "cut",
+      "state": "权威委派",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "外层委派掩盖深一级父区数据",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "cuts"
+    },
+    {
+      "id": "2-09-glue",
+      "task_type": "功能优化",
+      "capability_family": "核对父子区边界",
+      "subject": "rrset",
+      "state": "地址线索",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "引荐只带指向本切区内受托端点的 A/AAAA",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/authority/referral.py",
+        "nametide/zone/records.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "glue"
+    },
+    {
+      "id": "2-10-alias",
+      "task_type": "功能优化",
+      "capability_family": "跨区跟随别名",
+      "subject": "hop",
+      "state": "别名到目标区",
+      "invariant": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable": "同一别名在不同时点可落到不同终点",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/authority/lens.py"
+      ],
+      "workflow_ids": [
+        "aliases"
+      ],
+      "extension_seam_id": "alias"
+    },
+    {
+      "id": "2-11-matrix",
+      "task_type": "功能优化",
+      "capability_family": "按探针对照候选区",
+      "subject": "matrix",
+      "state": "候选隔离",
+      "invariant": "区版本身份变化可能没有对外答案的变化",
+      "observable": "候选覆盖只影响预演结果，站点原值仍可探测",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/lab/compare.py",
+        "nametide/store/view.py"
+      ],
+      "workflow_ids": [
+        "changes"
+      ],
+      "extension_seam_id": "matrix"
+    },
+    {
+      "id": "2-12-projection",
+      "task_type": "功能优化",
+      "capability_family": "按探针对照候选区",
+      "subject": "question",
+      "state": "答案投影",
+      "invariant": "区版本身份变化可能没有对外答案的变化",
+      "observable": "区指纹变化时经相同投影的答案标为仅来源变化",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/lab/compare.py",
+        "nametide/authority/lookup.py"
+      ],
+      "workflow_ids": [
+        "changes"
+      ],
+      "extension_seam_id": "projection"
+    },
+    {
+      "id": "2-13-duration",
+      "task_type": "功能优化",
+      "capability_family": "递归观察时序回放",
+      "subject": "cache-entry",
+      "state": "时间边界",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "缓存到期秒精确改用该秒站点回答",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "duration"
+    },
+    {
+      "id": "2-14-negative",
+      "task_type": "功能优化",
+      "capability_family": "递归观察时序回放",
+      "subject": "question",
+      "state": "否定缓存范围",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "裸 NXDOMAIN 可跨类型命中，别名路径按类型",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/resolver.py",
+        "nametide/authority/chain.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "negative"
+    },
+    {
+      "id": "2-15-origin",
+      "task_type": "功能优化",
+      "capability_family": "递归观察时序回放",
+      "subject": "station",
+      "state": "回答来源",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "请求站点变化仍呈现旧取数站点",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "origin"
+    },
+    {
+      "id": "3-01-bundle",
+      "task_type": "质量保障",
+      "capability_family": "安装独立演练",
+      "subject": "bench",
+      "state": "输入验证",
+      "invariant": "导入的版本标签只在单次导入内解释，发布必须引用同一工作区的已封存内容",
+      "observable": "写入失败后查不到新工作区",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "nametide/lab/install.py",
+        "nametide/store/database.py"
+      ],
+      "workflow_ids": [
+        "installation"
+      ],
+      "extension_seam_id": "bundle"
+    },
+    {
+      "id": "3-02-identities",
+      "task_type": "质量保障",
+      "capability_family": "封存权威区版本",
+      "subject": "image",
+      "state": "等价区映像",
+      "invariant": "输入顺序与大小写可变，区版本身份仍可被历史发布引用",
+      "observable": "重排指纹不变，别名同名不通过",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "nametide/zone/image.py",
+        "nametide/store/archive.py"
+      ],
+      "workflow_ids": [
+        "images"
+      ],
+      "extension_seam_id": "identities"
+    },
+    {
+      "id": "3-03-serials",
+      "task_type": "质量保障",
+      "capability_family": "批量追加站点发布",
+      "subject": "release",
+      "state": "序列回绕",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "FFFFFFFF 后 0 能发布，半圈失败",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "nametide/zone/serial.py",
+        "nametide/store/timeline.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "serials"
+    },
+    {
+      "id": "3-04-stagger",
+      "task_type": "质量保障",
+      "capability_family": "批量追加站点发布",
+      "subject": "station",
+      "state": "分站生效边界",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "同一秒不同站点读到不同版本",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/store/timeline.py",
+        "nametide/store/view.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "stagger"
+    },
+    {
+      "id": "3-05-atomic",
+      "task_type": "质量保障",
+      "capability_family": "批量追加站点发布",
+      "subject": "bench",
+      "state": "发布组代次",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "末条冲突时全部发布时间线保留原状",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "nametide/store/timeline.py",
+        "nametide/store/database.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "atomic"
+    },
+    {
+      "id": "3-06-synthesis",
+      "task_type": "质量保障",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "通配生成",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "报告改写的所有者和原通配 RRset 源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "synthesis"
+    },
+    {
+      "id": "3-07-shadow",
+      "task_type": "质量保障",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "空非终端",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "已存在的空节点阻挡父级通配",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/zone/index.py",
+        "nametide/authority/lookup.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "shadow"
+    },
+    {
+      "id": "3-08-negative_answer",
+      "task_type": "质量保障",
+      "capability_family": "探测权威答复",
+      "subject": "question",
+      "state": "否定答案",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "空节点缺类型与子节点缺名称可区分",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "negative_answer"
+    },
+    {
+      "id": "3-09-cuts",
+      "task_type": "质量保障",
+      "capability_family": "核对父子区边界",
+      "subject": "cut",
+      "state": "权威委派",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "外层委派掩盖深一级父区数据",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "cuts"
+    },
+    {
+      "id": "3-10-glue",
+      "task_type": "质量保障",
+      "capability_family": "核对父子区边界",
+      "subject": "rrset",
+      "state": "地址线索",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "引荐只带指向本切区内受托端点的 A/AAAA",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/authority/referral.py",
+        "nametide/zone/records.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "glue"
+    },
+    {
+      "id": "3-11-alias",
+      "task_type": "质量保障",
+      "capability_family": "跨区跟随别名",
+      "subject": "hop",
+      "state": "别名到目标区",
+      "invariant": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable": "同一别名在不同时点可落到不同终点",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/authority/lens.py"
+      ],
+      "workflow_ids": [
+        "aliases"
+      ],
+      "extension_seam_id": "alias"
+    },
+    {
+      "id": "3-12-cycles",
+      "task_type": "质量保障",
+      "capability_family": "跨区跟随别名",
+      "subject": "hop",
+      "state": "循环终止",
+      "invariant": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable": "循环与无本地权威目标的终止分别可追溯",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/authority/query.py"
+      ],
+      "workflow_ids": [
+        "aliases"
+      ],
+      "extension_seam_id": "cycles"
+    },
+    {
+      "id": "3-13-duration",
+      "task_type": "质量保障",
+      "capability_family": "递归观察时序回放",
+      "subject": "cache-entry",
+      "state": "时间边界",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "缓存到期秒精确改用该秒站点回答",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "duration"
+    },
+    {
+      "id": "3-14-seal",
+      "task_type": "质量保障",
+      "capability_family": "封存并下载交接件",
+      "subject": "handoff",
+      "state": "冻结内容",
+      "invariant": "来源证据必须绑定在固定站点视图和查询顺序上",
+      "observable": "等价封存可按相同摘要取回",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "nametide/lab/receipt.py",
+        "nametide/store/handoffs.py"
+      ],
+      "workflow_ids": [
+        "handoff"
+      ],
+      "extension_seam_id": "seal"
+    },
+    {
+      "id": "3-15-verify",
+      "task_type": "质量保障",
+      "capability_family": "异机重算交接件",
+      "subject": "handoff",
+      "state": "独立重算",
+      "invariant": "完整性摘要相符仍可能与重算结果冲突",
+      "observable": "换探针重签外层仍无法通过原结果摘要",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/lab/receipt.py",
+        "nametide/lab/compare.py"
+      ],
+      "workflow_ids": [
+        "verification"
+      ],
+      "extension_seam_id": "verify"
+    },
+    {
+      "id": "4-01-identities",
+      "task_type": "技术讨论",
+      "capability_family": "封存权威区版本",
+      "subject": "image",
+      "state": "等价区映像",
+      "invariant": "输入顺序与大小写可变，区版本身份仍可被历史发布引用",
+      "observable": "重排指纹不变，别名同名不通过",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "nametide/zone/image.py",
+        "nametide/store/archive.py"
+      ],
+      "workflow_ids": [
+        "images"
+      ],
+      "extension_seam_id": "identities"
+    },
+    {
+      "id": "4-02-serials",
+      "task_type": "技术讨论",
+      "capability_family": "批量追加站点发布",
+      "subject": "release",
+      "state": "序列回绕",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "FFFFFFFF 后 0 能发布，半圈失败",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "nametide/zone/serial.py",
+        "nametide/store/timeline.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "serials"
+    },
+    {
+      "id": "4-03-stagger",
+      "task_type": "技术讨论",
+      "capability_family": "批量追加站点发布",
+      "subject": "station",
+      "state": "分站生效边界",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "同一秒不同站点读到不同版本",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/store/timeline.py",
+        "nametide/store/view.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "stagger"
+    },
+    {
+      "id": "4-04-synthesis",
+      "task_type": "技术讨论",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "通配生成",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "报告改写的所有者和原通配 RRset 源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "synthesis"
+    },
+    {
+      "id": "4-05-shadow",
+      "task_type": "技术讨论",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "空非终端",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "已存在的空节点阻挡父级通配",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/zone/index.py",
+        "nametide/authority/lookup.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "shadow"
+    },
+    {
+      "id": "4-06-negative_answer",
+      "task_type": "技术讨论",
+      "capability_family": "探测权威答复",
+      "subject": "question",
+      "state": "否定答案",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "空节点缺类型与子节点缺名称可区分",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "negative_answer"
+    },
+    {
+      "id": "4-07-cuts",
+      "task_type": "技术讨论",
+      "capability_family": "核对父子区边界",
+      "subject": "cut",
+      "state": "权威委派",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "外层委派掩盖深一级父区数据",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "cuts"
+    },
+    {
+      "id": "4-08-glue",
+      "task_type": "技术讨论",
+      "capability_family": "核对父子区边界",
+      "subject": "rrset",
+      "state": "地址线索",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "引荐只带指向本切区内受托端点的 A/AAAA",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/authority/referral.py",
+        "nametide/zone/records.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "glue"
+    },
+    {
+      "id": "4-09-alias",
+      "task_type": "技术讨论",
+      "capability_family": "跨区跟随别名",
+      "subject": "hop",
+      "state": "别名到目标区",
+      "invariant": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable": "同一别名在不同时点可落到不同终点",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/authority/lens.py"
+      ],
+      "workflow_ids": [
+        "aliases"
+      ],
+      "extension_seam_id": "alias"
+    },
+    {
+      "id": "4-10-cycles",
+      "task_type": "技术讨论",
+      "capability_family": "跨区跟随别名",
+      "subject": "hop",
+      "state": "循环终止",
+      "invariant": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable": "循环与无本地权威目标的终止分别可追溯",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/authority/query.py"
+      ],
+      "workflow_ids": [
+        "aliases"
+      ],
+      "extension_seam_id": "cycles"
+    },
+    {
+      "id": "4-11-matrix",
+      "task_type": "技术讨论",
+      "capability_family": "按探针对照候选区",
+      "subject": "matrix",
+      "state": "候选隔离",
+      "invariant": "区版本身份变化可能没有对外答案的变化",
+      "observable": "候选覆盖只影响预演结果，站点原值仍可探测",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/lab/compare.py",
+        "nametide/store/view.py"
+      ],
+      "workflow_ids": [
+        "changes"
+      ],
+      "extension_seam_id": "matrix"
+    },
+    {
+      "id": "4-12-projection",
+      "task_type": "技术讨论",
+      "capability_family": "按探针对照候选区",
+      "subject": "question",
+      "state": "答案投影",
+      "invariant": "区版本身份变化可能没有对外答案的变化",
+      "observable": "区指纹变化时经相同投影的答案标为仅来源变化",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/lab/compare.py",
+        "nametide/authority/lookup.py"
+      ],
+      "workflow_ids": [
+        "changes"
+      ],
+      "extension_seam_id": "projection"
+    },
+    {
+      "id": "4-13-duration",
+      "task_type": "技术讨论",
+      "capability_family": "递归观察时序回放",
+      "subject": "cache-entry",
+      "state": "时间边界",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "缓存到期秒精确改用该秒站点回答",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "duration"
+    },
+    {
+      "id": "4-14-seal",
+      "task_type": "技术讨论",
+      "capability_family": "封存并下载交接件",
+      "subject": "handoff",
+      "state": "冻结内容",
+      "invariant": "来源证据必须绑定在固定站点视图和查询顺序上",
+      "observable": "等价封存可按相同摘要取回",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "nametide/lab/receipt.py",
+        "nametide/store/handoffs.py"
+      ],
+      "workflow_ids": [
+        "handoff"
+      ],
+      "extension_seam_id": "seal"
+    },
+    {
+      "id": "4-15-verify",
+      "task_type": "技术讨论",
+      "capability_family": "异机重算交接件",
+      "subject": "handoff",
+      "state": "独立重算",
+      "invariant": "完整性摘要相符仍可能与重算结果冲突",
+      "observable": "换探针重签外层仍无法通过原结果摘要",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/lab/receipt.py",
+        "nametide/lab/compare.py"
+      ],
+      "workflow_ids": [
+        "verification"
+      ],
+      "extension_seam_id": "verify"
+    },
+    {
+      "id": "5-01-serials",
+      "task_type": "问题排查与诊断",
+      "capability_family": "批量追加站点发布",
+      "subject": "release",
+      "state": "序列回绕",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "FFFFFFFF 后 0 能发布，半圈失败",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "nametide/zone/serial.py",
+        "nametide/store/timeline.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "serials"
+    },
+    {
+      "id": "5-02-stagger",
+      "task_type": "问题排查与诊断",
+      "capability_family": "批量追加站点发布",
+      "subject": "station",
+      "state": "分站生效边界",
+      "invariant": "32 位序列的前进方向与数值顺序不同，整批写入仍须保证各站点前沿",
+      "observable": "同一秒不同站点读到不同版本",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/store/timeline.py",
+        "nametide/store/view.py"
+      ],
+      "workflow_ids": [
+        "publication"
+      ],
+      "extension_seam_id": "stagger"
+    },
+    {
+      "id": "5-03-synthesis",
+      "task_type": "问题排查与诊断",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "通配生成",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "报告改写的所有者和原通配 RRset 源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "synthesis"
+    },
+    {
+      "id": "5-04-shadow",
+      "task_type": "问题排查与诊断",
+      "capability_family": "探测权威答复",
+      "subject": "owner",
+      "state": "空非终端",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "已存在的空节点阻挡父级通配",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/zone/index.py",
+        "nametide/authority/lookup.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "shadow"
+    },
+    {
+      "id": "5-05-negative_answer",
+      "task_type": "问题排查与诊断",
+      "capability_family": "探测权威答复",
+      "subject": "question",
+      "state": "否定答案",
+      "invariant": "空非终端阻挡祖先通配，即使它自身没有 RRset",
+      "observable": "空节点缺类型与子节点缺名称可区分",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "authority"
+      ],
+      "extension_seam_id": "negative_answer"
+    },
+    {
+      "id": "5-06-cuts",
+      "task_type": "问题排查与诊断",
+      "capability_family": "核对父子区边界",
+      "subject": "cut",
+      "state": "权威委派",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "外层委派掩盖深一级父区数据",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/authority/lookup.py",
+        "nametide/zone/index.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "cuts"
+    },
+    {
+      "id": "5-07-glue",
+      "task_type": "问题排查与诊断",
+      "capability_family": "核对父子区边界",
+      "subject": "rrset",
+      "state": "地址线索",
+      "invariant": "父区版本集可能含同名数据，查询先过最靠近区顶点的委派",
+      "observable": "引荐只带指向本切区内受托端点的 A/AAAA",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/authority/referral.py",
+        "nametide/zone/records.py"
+      ],
+      "workflow_ids": [
+        "delegation"
+      ],
+      "extension_seam_id": "glue"
+    },
+    {
+      "id": "5-08-alias",
+      "task_type": "问题排查与诊断",
+      "capability_family": "跨区跟随别名",
+      "subject": "hop",
+      "state": "别名到目标区",
+      "invariant": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable": "同一别名在不同时点可落到不同终点",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/authority/lens.py"
+      ],
+      "workflow_ids": [
+        "aliases"
+      ],
+      "extension_seam_id": "alias"
+    },
+    {
+      "id": "5-09-cycles",
+      "task_type": "问题排查与诊断",
+      "capability_family": "跨区跟随别名",
+      "subject": "hop",
+      "state": "循环终止",
+      "invariant": "目标区的发布刻度改变同一别名链的终点，别名源站点与跳转保持同一视图",
+      "observable": "循环与无本地权威目标的终止分别可追溯",
+      "primary_mechanism": "state_machine",
+      "source_anchors": [
+        "nametide/authority/chain.py",
+        "nametide/authority/query.py"
+      ],
+      "workflow_ids": [
+        "aliases"
+      ],
+      "extension_seam_id": "cycles"
+    },
+    {
+      "id": "5-10-matrix",
+      "task_type": "问题排查与诊断",
+      "capability_family": "按探针对照候选区",
+      "subject": "matrix",
+      "state": "候选隔离",
+      "invariant": "区版本身份变化可能没有对外答案的变化",
+      "observable": "候选覆盖只影响预演结果，站点原值仍可探测",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/lab/compare.py",
+        "nametide/store/view.py"
+      ],
+      "workflow_ids": [
+        "changes"
+      ],
+      "extension_seam_id": "matrix"
+    },
+    {
+      "id": "5-11-projection",
+      "task_type": "问题排查与诊断",
+      "capability_family": "按探针对照候选区",
+      "subject": "question",
+      "state": "答案投影",
+      "invariant": "区版本身份变化可能没有对外答案的变化",
+      "observable": "区指纹变化时经相同投影的答案标为仅来源变化",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/lab/compare.py",
+        "nametide/authority/lookup.py"
+      ],
+      "workflow_ids": [
+        "changes"
+      ],
+      "extension_seam_id": "projection"
+    },
+    {
+      "id": "5-12-duration",
+      "task_type": "问题排查与诊断",
+      "capability_family": "递归观察时序回放",
+      "subject": "cache-entry",
+      "state": "时间边界",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "缓存到期秒精确改用该秒站点回答",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "duration"
+    },
+    {
+      "id": "5-13-negative",
+      "task_type": "问题排查与诊断",
+      "capability_family": "递归观察时序回放",
+      "subject": "question",
+      "state": "否定缓存范围",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "裸 NXDOMAIN 可跨类型命中，别名路径按类型",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "nametide/resolver.py",
+        "nametide/authority/chain.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "negative"
+    },
+    {
+      "id": "5-14-origin",
+      "task_type": "问题排查与诊断",
+      "capability_family": "递归观察时序回放",
+      "subject": "station",
+      "state": "回答来源",
+      "invariant": "回放时选择的新站点不影响已缓存回答，但在边界秒重新取数",
+      "observable": "请求站点变化仍呈现旧取数站点",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "nametide/lab/replay.py",
+        "nametide/resolver.py"
+      ],
+      "workflow_ids": [
+        "cache"
+      ],
+      "extension_seam_id": "origin"
+    },
+    {
+      "id": "5-15-verify",
+      "task_type": "问题排查与诊断",
+      "capability_family": "异机重算交接件",
+      "subject": "handoff",
+      "state": "独立重算",
+      "invariant": "完整性摘要相符仍可能与重算结果冲突",
+      "observable": "换探针重签外层仍无法通过原结果摘要",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "nametide/lab/receipt.py",
+        "nametide/lab/compare.py"
+      ],
+      "workflow_ids": [
+        "verification"
+      ],
+      "extension_seam_id": "verify"
+    }
+  ]
+}

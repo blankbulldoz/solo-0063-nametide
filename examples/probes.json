@@ -1,0 +1,34 @@
+[
+  {
+    "name": "www.tidal.test.",
+    "kind": "A"
+  },
+  {
+    "name": "new.tidal.test.",
+    "kind": "A"
+  },
+  {
+    "name": "dock.tidal.test.",
+    "kind": "A"
+  },
+  {
+    "name": "missing.dock.tidal.test.",
+    "kind": "A"
+  },
+  {
+    "name": "branch.tidal.test.",
+    "kind": "AAAA"
+  },
+  {
+    "name": "api.dock.tidal.test.",
+    "kind": "A"
+  },
+  {
+    "name": "edge.relay.tidal.test.",
+    "kind": "A"
+  },
+  {
+    "name": "loop.tidal.test.",
+    "kind": "A"
+  }
+]

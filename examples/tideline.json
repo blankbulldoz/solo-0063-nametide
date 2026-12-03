@@ -1,0 +1,1052 @@
+{
+  "name": "tideline",
+  "title": "潮线 · 双站点区发布",
+  "stations": [
+    "firth",
+    "shoal"
+  ],
+  "zones": [
+    {
+      "version": "parent-old",
+      "image": {
+        "apex": "tidal.test.",
+        "serial": 4294967295,
+        "soa_ttl": 180,
+        "negative_minimum": 90,
+        "records": [
+          {
+            "owner": "tidal.test.",
+            "kind": "NS",
+            "ttl": 240,
+            "values": [
+              "ns.tidal.test."
+            ]
+          },
+          {
+            "owner": "ns.tidal.test.",
+            "kind": "A",
+            "ttl": 240,
+            "values": [
+              "192.0.2.53"
+            ]
+          },
+          {
+            "owner": "*.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.10"
+            ]
+          },
+          {
+            "owner": "branch.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "ownership marker"
+            ]
+          },
+          {
+            "owner": "mark.dock.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "literal descendant"
+            ]
+          },
+          {
+            "owner": "www.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 120,
+            "values": [
+              "edge.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "loop.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 30,
+            "values": [
+              "return.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "zero.tidal.test.",
+            "kind": "A",
+            "ttl": 0,
+            "values": [
+              "192.0.2.55"
+            ]
+          },
+          {
+            "owner": "dns.vault.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "203.0.113.53"
+            ]
+          },
+          {
+            "owner": "vault.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "dns.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 150,
+            "values": [
+              "ns-a.relay.tidal.test.",
+              "dns.partner.test."
+            ]
+          },
+          {
+            "owner": "ns-a.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.53"
+            ]
+          },
+          {
+            "owner": "ghost.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.166"
+            ]
+          },
+          {
+            "owner": "names.relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "shadow.relay.tidal.test."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "parent-new",
+      "image": {
+        "apex": "tidal.test.",
+        "serial": 0,
+        "soa_ttl": 180,
+        "negative_minimum": 45,
+        "records": [
+          {
+            "owner": "tidal.test.",
+            "kind": "NS",
+            "ttl": 240,
+            "values": [
+              "ns.tidal.test."
+            ]
+          },
+          {
+            "owner": "ns.tidal.test.",
+            "kind": "A",
+            "ttl": 240,
+            "values": [
+              "192.0.2.53"
+            ]
+          },
+          {
+            "owner": "*.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.20"
+            ]
+          },
+          {
+            "owner": "branch.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "ownership marker"
+            ]
+          },
+          {
+            "owner": "mark.dock.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "literal descendant"
+            ]
+          },
+          {
+            "owner": "www.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 120,
+            "values": [
+              "edge.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "loop.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 30,
+            "values": [
+              "return.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "zero.tidal.test.",
+            "kind": "A",
+            "ttl": 0,
+            "values": [
+              "192.0.2.55"
+            ]
+          },
+          {
+            "owner": "dns.vault.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "203.0.113.53"
+            ]
+          },
+          {
+            "owner": "vault.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "dns.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 150,
+            "values": [
+              "ns-b.relay.tidal.test.",
+              "dns.partner.test."
+            ]
+          },
+          {
+            "owner": "ns-a.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.53"
+            ]
+          },
+          {
+            "owner": "ghost.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.166"
+            ]
+          },
+          {
+            "owner": "names.relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "shadow.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "api.dock.tidal.test.",
+            "kind": "A",
+            "ttl": 80,
+            "values": [
+              "192.0.2.40"
+            ]
+          },
+          {
+            "owner": "ns-b.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.54"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "relay-old",
+      "image": {
+        "apex": "relay.tidal.test.",
+        "serial": 80,
+        "soa_ttl": 180,
+        "negative_minimum": 70,
+        "records": [
+          {
+            "owner": "relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 150,
+            "values": [
+              "ns-a.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "ns-a.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.53"
+            ]
+          },
+          {
+            "owner": "edge.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 40,
+            "values": [
+              "198.51.100.10"
+            ]
+          },
+          {
+            "owner": "return.relay.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 30,
+            "values": [
+              "loop.tidal.test."
+            ]
+          },
+          {
+            "owner": "marker.nest.relay.tidal.test.",
+            "kind": "TXT",
+            "ttl": 50,
+            "values": [
+              "nested"
+            ]
+          },
+          {
+            "owner": "*.relay.tidal.test.",
+            "kind": "AAAA",
+            "ttl": 40,
+            "values": [
+              "2001:db8::80"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "relay-new",
+      "image": {
+        "apex": "relay.tidal.test.",
+        "serial": 81,
+        "soa_ttl": 180,
+        "negative_minimum": 70,
+        "records": [
+          {
+            "owner": "relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 150,
+            "values": [
+              "ns-b.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "ns-a.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.53"
+            ]
+          },
+          {
+            "owner": "return.relay.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 30,
+            "values": [
+              "loop.tidal.test."
+            ]
+          },
+          {
+            "owner": "marker.nest.relay.tidal.test.",
+            "kind": "TXT",
+            "ttl": 50,
+            "values": [
+              "nested"
+            ]
+          },
+          {
+            "owner": "*.relay.tidal.test.",
+            "kind": "AAAA",
+            "ttl": 40,
+            "values": [
+              "2001:db8::80"
+            ]
+          },
+          {
+            "owner": "ready.nest.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 55,
+            "values": [
+              "198.51.100.81"
+            ]
+          },
+          {
+            "owner": "ns-b.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.54"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "vault-old",
+      "image": {
+        "apex": "vault.tidal.test.",
+        "serial": 9,
+        "soa_ttl": 180,
+        "negative_minimum": 50,
+        "records": [
+          {
+            "owner": "vault.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "dns.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "dns.vault.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "203.0.113.53"
+            ]
+          },
+          {
+            "owner": "logs.vault.tidal.test.",
+            "kind": "TXT",
+            "ttl": 40,
+            "values": [
+              "audit"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "vault-new",
+      "image": {
+        "apex": "vault.tidal.test.",
+        "serial": 10,
+        "soa_ttl": 180,
+        "negative_minimum": 50,
+        "records": [
+          {
+            "owner": "vault.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "dns.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "dns.vault.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "203.0.113.53"
+            ]
+          },
+          {
+            "owner": "logs.vault.tidal.test.",
+            "kind": "TXT",
+            "ttl": 40,
+            "values": [
+              "audit"
+            ]
+          },
+          {
+            "owner": "edge.vault.tidal.test.",
+            "kind": "A",
+            "ttl": 35,
+            "values": [
+              "203.0.113.20"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "candidate-1",
+      "image": {
+        "apex": "tidal.test.",
+        "serial": 1,
+        "soa_ttl": 180,
+        "negative_minimum": 90,
+        "records": [
+          {
+            "owner": "tidal.test.",
+            "kind": "NS",
+            "ttl": 240,
+            "values": [
+              "ns.tidal.test."
+            ]
+          },
+          {
+            "owner": "ns.tidal.test.",
+            "kind": "A",
+            "ttl": 240,
+            "values": [
+              "192.0.2.53"
+            ]
+          },
+          {
+            "owner": "*.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.10"
+            ]
+          },
+          {
+            "owner": "branch.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "ownership marker"
+            ]
+          },
+          {
+            "owner": "mark.dock.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "literal descendant"
+            ]
+          },
+          {
+            "owner": "www.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 120,
+            "values": [
+              "edge.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "loop.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 30,
+            "values": [
+              "return.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "zero.tidal.test.",
+            "kind": "A",
+            "ttl": 0,
+            "values": [
+              "192.0.2.55"
+            ]
+          },
+          {
+            "owner": "dns.vault.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "203.0.113.53"
+            ]
+          },
+          {
+            "owner": "vault.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "dns.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 150,
+            "values": [
+              "ns-a.relay.tidal.test.",
+              "dns.partner.test."
+            ]
+          },
+          {
+            "owner": "ns-a.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.53"
+            ]
+          },
+          {
+            "owner": "ghost.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.166"
+            ]
+          },
+          {
+            "owner": "names.relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "shadow.relay.tidal.test."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "candidate-2",
+      "image": {
+        "apex": "tidal.test.",
+        "serial": 2,
+        "soa_ttl": 180,
+        "negative_minimum": 90,
+        "records": [
+          {
+            "owner": "tidal.test.",
+            "kind": "NS",
+            "ttl": 240,
+            "values": [
+              "ns.tidal.test."
+            ]
+          },
+          {
+            "owner": "ns.tidal.test.",
+            "kind": "A",
+            "ttl": 240,
+            "values": [
+              "192.0.2.53"
+            ]
+          },
+          {
+            "owner": "*.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.10"
+            ]
+          },
+          {
+            "owner": "branch.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "ownership marker"
+            ]
+          },
+          {
+            "owner": "mark.dock.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "literal descendant"
+            ]
+          },
+          {
+            "owner": "www.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 120,
+            "values": [
+              "edge.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "loop.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 30,
+            "values": [
+              "return.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "zero.tidal.test.",
+            "kind": "A",
+            "ttl": 0,
+            "values": [
+              "192.0.2.55"
+            ]
+          },
+          {
+            "owner": "dns.vault.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "203.0.113.53"
+            ]
+          },
+          {
+            "owner": "vault.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "dns.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 150,
+            "values": [
+              "ns-a.relay.tidal.test.",
+              "dns.partner.test."
+            ]
+          },
+          {
+            "owner": "ns-a.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.53"
+            ]
+          },
+          {
+            "owner": "ghost.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.166"
+            ]
+          },
+          {
+            "owner": "names.relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "shadow.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "alpha.dock.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "192.0.2.61"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "candidate-3",
+      "image": {
+        "apex": "tidal.test.",
+        "serial": 3,
+        "soa_ttl": 180,
+        "negative_minimum": 90,
+        "records": [
+          {
+            "owner": "tidal.test.",
+            "kind": "NS",
+            "ttl": 240,
+            "values": [
+              "ns.tidal.test."
+            ]
+          },
+          {
+            "owner": "ns.tidal.test.",
+            "kind": "A",
+            "ttl": 240,
+            "values": [
+              "192.0.2.53"
+            ]
+          },
+          {
+            "owner": "*.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.60"
+            ]
+          },
+          {
+            "owner": "branch.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "ownership marker"
+            ]
+          },
+          {
+            "owner": "mark.dock.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "literal descendant"
+            ]
+          },
+          {
+            "owner": "www.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 120,
+            "values": [
+              "edge.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "loop.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 30,
+            "values": [
+              "return.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "zero.tidal.test.",
+            "kind": "A",
+            "ttl": 0,
+            "values": [
+              "192.0.2.55"
+            ]
+          },
+          {
+            "owner": "dns.vault.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "203.0.113.53"
+            ]
+          },
+          {
+            "owner": "vault.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "dns.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 150,
+            "values": [
+              "ns-a.relay.tidal.test.",
+              "dns.partner.test."
+            ]
+          },
+          {
+            "owner": "ns-a.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.53"
+            ]
+          },
+          {
+            "owner": "ghost.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.166"
+            ]
+          },
+          {
+            "owner": "names.relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "shadow.relay.tidal.test."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "candidate-4",
+      "image": {
+        "apex": "tidal.test.",
+        "serial": 4,
+        "soa_ttl": 180,
+        "negative_minimum": 90,
+        "records": [
+          {
+            "owner": "tidal.test.",
+            "kind": "NS",
+            "ttl": 240,
+            "values": [
+              "ns.tidal.test."
+            ]
+          },
+          {
+            "owner": "ns.tidal.test.",
+            "kind": "A",
+            "ttl": 240,
+            "values": [
+              "192.0.2.53"
+            ]
+          },
+          {
+            "owner": "*.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.60"
+            ]
+          },
+          {
+            "owner": "branch.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "ownership marker"
+            ]
+          },
+          {
+            "owner": "mark.dock.tidal.test.",
+            "kind": "TXT",
+            "ttl": 30,
+            "values": [
+              "literal descendant"
+            ]
+          },
+          {
+            "owner": "www.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 120,
+            "values": [
+              "edge.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "loop.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 30,
+            "values": [
+              "return.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "zero.tidal.test.",
+            "kind": "A",
+            "ttl": 0,
+            "values": [
+              "192.0.2.55"
+            ]
+          },
+          {
+            "owner": "dns.vault.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "203.0.113.53"
+            ]
+          },
+          {
+            "owner": "vault.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "dns.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 150,
+            "values": [
+              "ns-a.relay.tidal.test.",
+              "dns.partner.test."
+            ]
+          },
+          {
+            "owner": "ns-a.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 120,
+            "values": [
+              "198.51.100.53"
+            ]
+          },
+          {
+            "owner": "ghost.relay.tidal.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.166"
+            ]
+          },
+          {
+            "owner": "names.relay.tidal.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "shadow.relay.tidal.test."
+            ]
+          },
+          {
+            "owner": "beta.dock.tidal.test.",
+            "kind": "A",
+            "ttl": 50,
+            "values": [
+              "192.0.2.63"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "releases": [
+    {
+      "station": "firth",
+      "at": 0,
+      "version": "parent-old"
+    },
+    {
+      "station": "firth",
+      "at": 0,
+      "version": "relay-old"
+    },
+    {
+      "station": "firth",
+      "at": 0,
+      "version": "vault-old"
+    },
+    {
+      "station": "shoal",
+      "at": 0,
+      "version": "parent-old"
+    },
+    {
+      "station": "shoal",
+      "at": 0,
+      "version": "relay-old"
+    },
+    {
+      "station": "shoal",
+      "at": 0,
+      "version": "vault-old"
+    },
+    {
+      "station": "firth",
+      "at": 110,
+      "version": "vault-new"
+    },
+    {
+      "station": "firth",
+      "at": 120,
+      "version": "parent-new"
+    },
+    {
+      "station": "firth",
+      "at": 140,
+      "version": "relay-new"
+    },
+    {
+      "station": "shoal",
+      "at": 130,
+      "version": "parent-new"
+    },
+    {
+      "station": "shoal",
+      "at": 155,
+      "version": "vault-new"
+    },
+    {
+      "station": "shoal",
+      "at": 170,
+      "version": "relay-new"
+    }
+  ]
+}
