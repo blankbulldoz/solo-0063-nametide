@@ -116,6 +116,46 @@ def changes(call):
     return "同批探针区分可见 DNS 变化与来源证据变化"
 
 
+def identification(call):
+    images = call(BENCH)["images"]
+    picks = {row["serial"]: row["identity"] for row in images if row["apex"] == APEX}
+    chosen = [picks[serial] for serial in (1, 2, 3, 4)]
+    queries = [{"name": f"{name}.tidal.test.", "kind": "A"}
+               for name in ("fresh", "alpha.dock", "beta.dock")]
+    body = {"apex": APEX, "candidates": chosen, "queries": queries, "budget": 2}
+    report = call(f"{BENCH}/identify", body)
+    need(report["optimal"]["depth"] == 2 and report["plan"]["within_budget"]
+         and report["plan"]["max_remaining"] == 1, "按答复改问时两次应分清四个候选")
+    need(report["plan"]["tree"]["query"] == "fresh.tidal.test. A", "首问应选通配可见的 fresh")
+    need(report["fixed"]["min_queries"] == 3 and report["fixed"]["best"]["max_remaining"] == 2,
+         "固定发问两问应留混淆、三问才够")
+    tight = call(f"{BENCH}/identify", {**body, "budget": 1})
+    need(not tight["plan"]["within_budget"] and tight["plan"]["max_remaining"] == 2,
+         "单次查询应剩两个候选")
+    need(sorted(tuple(group) for group in tight["plan"]["groups"]) ==
+         sorted((tuple(sorted(chosen[:2])), tuple(sorted(chosen[2:])))),
+         "单次查询的混淆组应为序列 1/2 与 3/4")
+    wild = {"status": "answer", "record": {"kind": "A", "values": ["192.0.2.60"]}}
+    step = call(f"{BENCH}/identify", {**body, "observations": [{"query": queries[0], "answer": wild}]})
+    need(step["progress"]["remaining"] == chosen[2:]
+         and step["progress"]["next"] == "beta.dock.tidal.test. A", "首答后应改问 beta.dock")
+    finish = call(f"{BENCH}/identify", {**body, "observations": [
+        {"query": queries[0], "answer": wild},
+        {"query": queries[2], "answer": {"status": "nxdomain"}}]})
+    need(finish["progress"]["done"] and finish["progress"]["remaining"] == [chosen[2]],
+         "两次观察应锁定序列 3")
+    clash = call(f"{BENCH}/identify", {**body, "observations": [
+        {"query": queries[0], "answer": {"status": "answer",
+                                        "record": {"kind": "A", "values": ["192.0.2.99"]}}}]})
+    need(clash["progress"]["done"] and clash["progress"]["contradiction"]["index"] == 0
+         and clash["progress"]["contradiction"]["before"] == chosen, "未知答复应判与全部候选矛盾")
+    call(f"{BENCH}/identify", {**body, "queries": [{"name": "elsewhere.test.", "kind": "A"}]}, 400)
+    call(f"{BENCH}/identify", {**body, "candidates": chosen[:1]}, 400)
+    call(f"{BENCH}/identify", {**body, "observations": [
+        {"query": queries[0], "answer": wild}] * 3}, 400)
+    return "自适应两问分清、固定三问、单次留两组、逐条观察与矛盾判定可复核"
+
+
 def cache(call):
     payload = example("paced.json")
     events = call(f"{BENCH}/replay", payload)["events"]
@@ -148,8 +188,8 @@ def verify_handoff(call):
 
 
 WORKFLOWS = dict(setup=installation, images=images, publication=publication, authority=authority,
-                 delegation=delegation, aliases=aliases, changes=changes, cache=cache, handoff=handoff,
-                 verification=verify_handoff)
+                 delegation=delegation, aliases=aliases, changes=changes, identify=identification,
+                 cache=cache, handoff=handoff, verification=verify_handoff)
 
 
 def demo_request(action, *, seed=True):

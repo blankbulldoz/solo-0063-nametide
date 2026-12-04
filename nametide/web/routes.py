@@ -1,5 +1,6 @@
 from nametide.errors import Missing
 from nametide.lab.compare import compare, comparison_input
+from nametide.lab.identify import identify
 from nametide.lab.inspect import observe
 from nametide.lab.install import install
 from nametide.lab.receipt import seal, verify
@@ -53,6 +54,8 @@ def post(database, path, body):
             return observe(db, bench, body)
         if action == "compare":
             return compare(comparison_input(db, bench, body))
+        if action == "identify":
+            return identify(db, bench, body)
         if action == "replay":
             return replay(db, bench, body)
         if action == "handoffs":

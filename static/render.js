@@ -42,6 +42,17 @@ function rrset(record) {
   return `${record.owner} · ${record.kind} · ${record.values.join('、')} · TTL ${record.ttl} 秒`;
 }
 
+export function answerText(signature) {
+  const parts = [labels[signature.status] || signature.status];
+  if (signature.record) parts.push(`${signature.record.kind} ${signature.record.values.join('、')}`);
+  if (signature.referral) {
+    parts.push(`引荐到 ${signature.referral.cut} · NS ${signature.referral.ns.join('、')}`);
+    const glue = signature.referral.glue.map(record => record.values.join('、')).join('、');
+    parts.push(glue ? `地址 ${glue}` : '无地址线索');
+  }
+  return parts.join(' · ');
+}
+
 function hopCard(hop) {
   const card = node('article', '', 'hop');
   const head = node('header');

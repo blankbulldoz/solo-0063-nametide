@@ -1,6 +1,7 @@
 import {api, asJSON, parseRows, pretty} from './api.js';
 import {cacheView, matrixView, node, pathView} from './render.js';
 import {appendReleaseItem, readReleaseItems} from './release.js';
+import {paintCandidates, planView, sessionView, splitQuery} from './identify.js';
 
 const id = key => document.getElementById(key);
 const fields = form => Object.fromEntries(new FormData(form));
@@ -43,6 +44,38 @@ export function registerActions(state, run, refresh, show, notify, paintTimeline
       ({...location({at,station,apex}),query:query(name,kind)}));
     id('cache-results').replaceChildren(cacheView(await api(benchRoute('replay'), {events})));
   });
+  async function runIdentify(payload) {
+    const report = await api(benchRoute('identify'), payload);
+    state.identify = {payload, report};
+    id('identify-plan').replaceChildren(planView(report));
+    const observe = answer => run(() => runIdentify({...payload,
+      observations:[...payload.observations, {query:splitQuery(report.progress.next), answer}]}));
+    id('identify-session').replaceChildren(sessionView(report, {
+      pick: observe,
+      other: () => observe({status:'other'}),
+      undo: () => run(() => runIdentify({...payload, observations:payload.observations.slice(0,-1)})),
+      restart: () => run(() => runIdentify({...payload, observations:[]})),
+    }));
+  }
+  submit('identify-form', async data => {
+    const candidates = [...id('identify-candidates').querySelectorAll('input:checked')]
+      .map(box => box.value);
+    if (candidates.length < 2) throw new Error('请至少勾选两个候选映像');
+    await runIdentify({apex:data.apex, budget:Number(data.budget), candidates,
+      queries:parseRows(data.queries,2).map(([name, kind]) => query(name,kind)), observations:[]});
+  });
+  id('identify-demo').addEventListener('click', () => run(async () => {
+    const form = id('identify-form');
+    form.elements.apex.value = 'tidal.test.';
+    form.elements.budget.value = '2';
+    form.elements.queries.value = ['fresh.tidal.test. A','alpha.dock.tidal.test. A','beta.dock.tidal.test. A'].join('\n');
+    paintCandidates(state.bench.images, 'tidal.test.');
+    const wanted = new Set(state.bench.images
+      .filter(image => image.apex === 'tidal.test.' && image.serial >= 1 && image.serial <= 4)
+      .map(image => image.identity));
+    for (const box of id('identify-candidates').querySelectorAll('input')) box.checked = wanted.has(box.value);
+    form.requestSubmit();
+  }));
   submit('verify-form', async data => {
     const report = await api('verify',asJSON(data.capsule));
     id('verify-results').replaceChildren(node('p', `摘要及重算一致 · ${report.digest.slice(0,12)}`), matrixView(report.result));

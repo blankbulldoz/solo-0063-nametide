@@ -16,6 +16,7 @@
       <button type="button" data-view="probe" aria-current="page">权威探测</button>
       <button type="button" data-view="release">版本与发布</button>
       <button type="button" data-view="compare">候选对照</button>
+      <button type="button" data-view="identify">版本识别</button>
       <button type="button" data-view="cache">缓存回放</button>
       <button type="button" data-view="handoff">交接核验</button>
     </nav>
@@ -61,6 +62,28 @@ edge.relay.tidal.test. A</textarea></label>
         <div class="buttons"><button type="submit" class="primary">对照答案</button><button type="submit" name="seal" value="yes">封存交接件</button></div>
       </form></section>
       <section class="panel"><h2>查询对照矩阵</h2><div id="matrix-results" aria-live="polite"></div></section>
+    </section>
+    <section id="identify" class="screen" hidden>
+      <div class="probe-grid">
+        <section class="panel"><h2>识别条件</h2>
+          <form id="identify-form" class="stack">
+            <div class="fields identify-fields">
+              <label>起始权威区<input name="apex" list="known-zones" value="tidal.test." required></label>
+              <label>单次诊断查询上限<input name="budget" type="number" min="1" max="8" value="2" required></label>
+            </div>
+            <fieldset id="identify-candidates" class="candidates"><legend>同一区的候选映像，至少两个</legend></fieldset>
+            <label>起始区下允许发出的查询，一行一个名称和类型<textarea name="queries" rows="4" required>fresh.tidal.test. A
+alpha.dock.tidal.test. A
+beta.dock.tidal.test. A</textarea></label>
+            <div class="buttons">
+              <button type="submit" class="primary">制定识别方案</button>
+              <button type="button" id="identify-demo">载入潮线演示</button>
+            </div>
+          </form>
+        </section>
+        <aside class="panel"><h2>现场诊断</h2><div id="identify-session" class="stack" aria-live="polite"><p class="muted">制定方案后在此逐条填入观察到的答复。</p></div></aside>
+      </div>
+      <section class="panel"><h2>诊断方案</h2><div id="identify-plan" class="stack" aria-live="polite"></div></section>
     </section>
     <section id="cache" class="screen" hidden>
       <section class="panel"><h2>递归观察事件</h2><form id="cache-form" class="stack"><label>每行填写 秒、站点、起始区、名称、类型<textarea name="events" rows="8" required>118 firth tidal.test. www.tidal.test. A

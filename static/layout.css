@@ -45,8 +45,22 @@ th { color:var(--muted); font-size:12px; }
 .result-row summary { cursor:pointer; overflow-wrap:anywhere; }
 .result-row .two-panels { margin-top:10px; }
 .release-item { grid-template-columns:minmax(0,1fr) minmax(0,2fr) 80px auto; }
+.identify-fields { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); }
+.candidates { border:1px solid var(--line); border-radius:6px; padding:12px; display:grid; gap:7px; margin:0; min-width:0; }
+.candidates legend { padding:0 6px; color:var(--muted); font-size:12px; font-weight:650; }
+.candidates label { display:flex; gap:8px; align-items:center; font-weight:400; }
+.candidates input[type=checkbox] { width:auto; min-height:0; }
+.plan-tree, .plan-tree ul { list-style:none; display:grid; gap:6px; margin:6px 0 0; padding-left:16px; border-left:1px solid var(--line); }
+.plan-tree { border-left:0; padding-left:0; margin:0; }
+.branch-list { display:grid; gap:8px; justify-items:start; }
+.branch-list button { text-align:left; white-space:normal; height:auto; }
+.branch-list button[data-tone=error] { color:var(--danger); border-color:#e2b7ac; }
+.observation { display:flex; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--bg); padding-bottom:6px; }
+.outcome { border:1px solid var(--line); border-left:3px solid #79ad91; border-radius:6px; padding:12px; display:grid; gap:8px; overflow-wrap:anywhere; }
+.outcome[data-tone=error] { border-left-color:var(--danger); }
+.outcome[data-tone=attention] { border-left-color:var(--warn); }
 #notice { padding:10px 13px; background:var(--mint); color:var(--accent); border-radius:6px; margin-bottom:14px; overflow-wrap:anywhere; }
 #notice[data-tone=error] { background:#fae9e5; color:var(--danger); }
 details > form { padding-top:14px; }
 @media(max-width:1010px) { .query-fields { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-@media(max-width:710px) { .top { flex-wrap:wrap; } main { width:calc(100% - 26px); margin-top:22px; } .title-row { align-items:start; flex-direction:column; } .query-fields,.compare-fields,.release-item { grid-template-columns:repeat(2,minmax(0,1fr)); } .probe-grid,.two-panels { grid-template-columns:1fr; } .panel { padding:13px; } }
+@media(max-width:710px) { .top { flex-wrap:wrap; } main { width:calc(100% - 26px); margin-top:22px; } .title-row { align-items:start; flex-direction:column; } .query-fields,.compare-fields,.release-item,.identify-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } .probe-grid,.two-panels { grid-template-columns:1fr; } .panel { padding:13px; } }

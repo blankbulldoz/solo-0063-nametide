@@ -1,6 +1,7 @@
 import {api, pretty} from './api.js';
 import {node, timelineView} from './render.js';
 import {appendReleaseItem, assignOptions, imageOptions, inventoryView, option} from './release.js';
+import {paintCandidates} from './identify.js';
 import {registerActions} from './actions.js';
 
 const id = key => document.getElementById(key);
@@ -71,6 +72,9 @@ function populate(bench) {
     const sample = bench.images.find(image => image.apex === 'tidal.test.' && image.serial === 0);
     if (sample) candidate.value = sample.identity;
   }
+  const identifyApex = id('identify-form').elements.apex;
+  identifyApex.onchange = () => paintCandidates(state.bench.images, identifyApex.value);
+  paintCandidates(bench.images, identifyApex.value);
   id('release-items').replaceChildren();
   appendReleaseItem(id('release-items'),bench);
   id('images').replaceChildren(inventoryView(bench.images, identity => run(async () => {
@@ -96,7 +100,8 @@ async function refresh(name) {
   const bench = await api(`benches/${selected}`);
   if (state.bench?.name !== selected) {
     state.current = null;
-    for (const key of ['probe-results','matrix-results','cache-results']) id(key).replaceChildren(node('p','等待执行。','muted'));
+    state.identify = null;
+    for (const key of ['probe-results','matrix-results','cache-results','identify-plan','identify-session']) id(key).replaceChildren(node('p','等待执行。','muted'));
   }
   id('bench').value = selected;
   state.bench = bench;
