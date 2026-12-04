@@ -118,3 +118,62 @@ export function cacheView(report) {
   });
   return table(['演练秒', '请求站点', '查询与原始回答', '缓存', '取数站点', '截止秒', '终点状态'], rows);
 }
+
+function keyValue(pairs) {
+  const element = node('dl', '', 'kv');
+  for (const [key, value] of pairs) {
+    element.append(node('dt', key), node('dd', String(value)));
+  }
+  return element;
+}
+
+export function rehearsalView(report) {
+  const view = node('div', '', 'stack');
+  if (!report.feasible) {
+    view.append(node('h3', '无合法排程', 'error-title'));
+    for (const blocker of report.blockers) {
+      const card = node('details', '', 'result-row');
+      card.append(node('summary', blocker.scope || 'blocker'));
+      card.append(keyValue(Object.entries(blocker).filter(([k]) => k !== 'scope')));
+      view.append(card);
+    }
+    if (report.greedy?.breach) {
+      view.append(node('h3', '逐站最早改指的贪心方案'),
+        node('p', `${report.greedy.breach.code}：${report.greedy.breach.detail}`, 'muted'));
+    }
+    view.append(node('p', `搜索节点 ${report.stats.nodes} · 剪枝 ${report.stats.pruned}`, 'muted mono'));
+    return view;
+  }
+  const obj = report.objectives;
+  const head = node('header', '', 'timeline-header');
+  head.append(node('strong', '可排'),
+    node('span', `最晚父区改指 ${obj.last_repoint}s · 两代并存总时长 ${obj.coexistence_total}s`, 'muted mono'));
+  view.append(head);
+  view.append(node('h3', '最优性'));
+  const proof = node('ul', '', 'proof');
+  report.proof.stages.forEach(line => proof.append(node('li', line)));
+  view.append(proof);
+
+  view.append(node('h3', '选定时间线'));
+  const rows = report.timeline.map(step =>
+    [String(step.at), step.station, step.phase_text, step.apex, String(step.serial)]);
+  view.append(table(['演练秒', '站点', '操作', '权威区', '序列'], rows));
+
+  view.append(node('h3', '各站关键观察'));
+  for (const [station, observations] of Object.entries(report.station_observations)) {
+    const card = node('details', '', 'result-row');
+    card.append(node('summary', station, 'mono'));
+    card.append(table(['秒', '状态', 'TTL', '回答地址', '在该站仍在服'],
+      observations.map(row => [String(row.at), row.status, String(row.ttl),
+        row.addresses.join('、'), row.live.join('、')])));
+    view.append(card);
+  }
+  if (report.greedy) {
+    view.append(node('h3', '逐站最早改指的贪心方案'));
+    if (report.greedy.feasible) view.append(node('p', '该输入下贪心恰好可行。', 'muted'));
+    else view.append(node('p', `贪心违反跨站观察者条件：${report.greedy.breach.code} — ${report.greedy.breach.detail}`, 'muted'));
+  }
+  view.append(node('p',
+    `搜索节点 ${report.stats.nodes} · 剪枝 ${report.stats.pruned} · 只读 ${report.read_only}`, 'muted mono'));
+  return view;
+}

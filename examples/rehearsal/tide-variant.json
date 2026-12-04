@@ -1,0 +1,236 @@
+{
+  "name": "tide-variant",
+  "title": "潮线小变体 · 跨站缓存贪心陷阱",
+  "stations": [
+    "alpha",
+    "beta"
+  ],
+  "zones": [
+    {
+      "version": "parent-old",
+      "image": {
+        "apex": "tide.test.",
+        "serial": 10,
+        "soa_ttl": 180,
+        "negative_minimum": 60,
+        "records": [
+          {
+            "owner": "tide.test.",
+            "kind": "NS",
+            "ttl": 240,
+            "values": [
+              "ns.tide.test."
+            ]
+          },
+          {
+            "owner": "ns.tide.test.",
+            "kind": "A",
+            "ttl": 240,
+            "values": [
+              "192.0.2.53"
+            ]
+          },
+          {
+            "owner": "www.tide.test.",
+            "kind": "CNAME",
+            "ttl": 120,
+            "values": [
+              "edge.relay.tide.test."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "parent-new",
+      "image": {
+        "apex": "tide.test.",
+        "serial": 11,
+        "soa_ttl": 180,
+        "negative_minimum": 60,
+        "records": [
+          {
+            "owner": "tide.test.",
+            "kind": "NS",
+            "ttl": 240,
+            "values": [
+              "ns.tide.test."
+            ]
+          },
+          {
+            "owner": "ns.tide.test.",
+            "kind": "A",
+            "ttl": 240,
+            "values": [
+              "192.0.2.53"
+            ]
+          },
+          {
+            "owner": "www.tide.test.",
+            "kind": "CNAME",
+            "ttl": 120,
+            "values": [
+              "edge.vault.tide.test."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "relay-old",
+      "image": {
+        "apex": "relay.tide.test.",
+        "serial": 1,
+        "soa_ttl": 180,
+        "negative_minimum": 50,
+        "records": [
+          {
+            "owner": "relay.tide.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "ns.relay.tide.test."
+            ]
+          },
+          {
+            "owner": "ns.relay.tide.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.54"
+            ]
+          },
+          {
+            "owner": "edge.relay.tide.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "198.51.100.10"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "relay-new",
+      "image": {
+        "apex": "relay.tide.test.",
+        "serial": 2,
+        "soa_ttl": 180,
+        "negative_minimum": 50,
+        "records": [
+          {
+            "owner": "relay.tide.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "ns.relay.tide.test."
+            ]
+          },
+          {
+            "owner": "ns.relay.tide.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.54"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "vault-old",
+      "image": {
+        "apex": "vault.tide.test.",
+        "serial": 1,
+        "soa_ttl": 180,
+        "negative_minimum": 50,
+        "records": [
+          {
+            "owner": "vault.tide.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "ns.vault.tide.test."
+            ]
+          },
+          {
+            "owner": "ns.vault.tide.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.55"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "vault-new",
+      "image": {
+        "apex": "vault.tide.test.",
+        "serial": 2,
+        "soa_ttl": 180,
+        "negative_minimum": 50,
+        "records": [
+          {
+            "owner": "vault.tide.test.",
+            "kind": "NS",
+            "ttl": 60,
+            "values": [
+              "ns.vault.tide.test."
+            ]
+          },
+          {
+            "owner": "ns.vault.tide.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "192.0.2.55"
+            ]
+          },
+          {
+            "owner": "edge.vault.tide.test.",
+            "kind": "A",
+            "ttl": 60,
+            "values": [
+              "203.0.113.20"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "releases": [
+    {
+      "station": "alpha",
+      "at": 0,
+      "version": "parent-old"
+    },
+    {
+      "station": "alpha",
+      "at": 0,
+      "version": "relay-old"
+    },
+    {
+      "station": "alpha",
+      "at": 0,
+      "version": "vault-old"
+    },
+    {
+      "station": "beta",
+      "at": 0,
+      "version": "parent-old"
+    },
+    {
+      "station": "beta",
+      "at": 0,
+      "version": "relay-old"
+    },
+    {
+      "station": "beta",
+      "at": 0,
+      "version": "vault-old"
+    }
+  ]
+}

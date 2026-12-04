@@ -27,10 +27,29 @@ python3 -m nametide
 | 单次探测 | `POST /api/benches/{bench}/observe` | `station`、`at`、`apex`、`query`、`mode` |
 | 变更对照 | `POST /api/benches/{bench}/compare` | `station`、`at`、`apex`、`candidate`、`queries` |
 | 递归回放 | `POST /api/benches/{bench}/replay` | `examples/paced.json` 同格式 |
+| 排程预演 | `POST /api/benches/{bench}/rehearsal` | 见 `examples/rehearsal/*.json`，只读不写发布 |
+| 预演样例 | `GET /api/benches/{bench}/rehearsal-example` | 返回已填封存指纹的潮线切换样例 |
 | 交接封存 | `POST /api/benches/{bench}/handoffs` | 与变更对照同格式。`GET .../handoffs/{digest}` 下载 |
 | 重算交接 | `POST /api/verify` | 下载的完整交接件 |
 
 `mode` 可为 `authority` 或 `chain`。查询对象为 `{ "name": "www.tidal.test.", "kind": "A" }`。`at` 是相对演练秒，不引用本机时间。信号使用保留域和文档 IP。响应 `400` 表示载荷或域规则不符，`404` 表示对象或可用权威不存在，`409` 表示代次或发布历史冲突。HTTP 仅监听本机。外层交接摘要用于内容完整性校核。
+
+## 发布前排程预演（只读）
+
+把 `www.tidal.test.` 从 relay 切到 vault 前，在**不写入发布时间线**的前提下，为每个站点的三项操作——新目标准备 `prepare`、父区改指 `repoint`、旧目标退场 `retire`——各圈定若干可选整秒刻度，并指定演练开始时已知的递归缓存回放前缀 `prefix` 与之后每次复查 `reviews` 的时刻和可能取数的站点。
+
+约束与名汐线上语义一致：
+
+- 同一站点同一秒只能承担一项；三项按 准备 < 改指 < 退场 严格递增。
+- 整个排程期内，各站点权威新查询都必须取得旧或新服务地址，且回答地址在该观察站点仍在服。
+- 观察者可按复查里**任一允许的站点顺序**从前缀继续回放；缓存命中但只返回已退场地址判为中断（`stale_cache`）。缓存键、TTL 与半开到期边界复用 `ObserverCache`，同秒到期按现有规则在该秒重新取数。
+- 目标依次为：先最小化最晚父区改指时刻，再最小化两代目标并存总时长 `Σ(retire−prepare)`，平局取刻度元组字典序最小。
+
+请求里每项操作通过 `*_images` 引用**本工作区已封存**的区版本指纹（浏览器页可用「填入潮线样例」自动解析）。可排时返回选定时间线、最优性证明、每站关键观察与观察者状态展开；不可排时返回 `cache_tail` 等证据，指出是哪些缓存尾巴（取数/到期秒）与复查、退场刻度共同导致无法排出。载荷样例见 `examples/rehearsal/`，离线复算：
+
+```bash
+python3 -m tools.rehearsal_demo all        # 潮线 / 贪心陷阱小变体 / 不可排证据 / 12 站规模
+```
 
 ## 本地验证
 

@@ -1,0 +1,37 @@
+{
+  "_comment": "不可排请求：前缀在 100 秒取到旧链（edge TTL=90，缓存到 190 秒才到期），150 秒复查仍在缓存尾巴内，而所有可选退场刻度 120/130/140 都早于复查——任何排程都会在复查时命中已退场地址。预演应给出 cache_tail 证据而非强行排出。",
+  "baseline_at": 0,
+  "apex": "tide.test.",
+  "query": {
+    "name": "www.tide.test.",
+    "kind": "A"
+  },
+  "steps": [
+    {
+      "station": "alpha",
+      "prepare": [90],
+      "prepare_versions": ["vault-new"],
+      "repoint": [110],
+      "repoint_versions": ["parent-new"],
+      "retire": [120, 130, 140],
+      "retire_versions": ["relay-new"]
+    }
+  ],
+  "prefix": [
+    {
+      "station": "alpha",
+      "at": 100,
+      "apex": "tide.test.",
+      "query": {
+        "name": "www.tide.test.",
+        "kind": "A"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "at": 150,
+      "stations": ["alpha"]
+    }
+  ]
+}

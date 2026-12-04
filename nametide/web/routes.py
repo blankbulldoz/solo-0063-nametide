@@ -3,6 +3,7 @@ from nametide.lab.compare import compare, comparison_input
 from nametide.lab.inspect import observe
 from nametide.lab.install import install
 from nametide.lab.receipt import seal, verify
+from nametide.lab.rehearsal import rehearse
 from nametide.lab.replay import replay
 from nametide.store.archive import get_image, inventory, save_image
 from nametide.store.benches import bench_row, list_benches, station_names
@@ -12,6 +13,43 @@ from nametide.zone.image import read_image
 from .paths import EXAMPLES
 
 WRITES = {"images", "releases", "handoffs"}
+
+
+def rehearsal_example(db, bench):
+    """生成一份已填入封存指纹的潮线 www 切换排程样例（只读）。"""
+    images = inventory(db, bench)
+    wanted = {
+        ("vault.tidal.test.", 10): "vault",
+        ("tidal.test.", 0): "parent",
+        ("relay.tidal.test.", 81): "relay",
+    }
+    ident = {}
+    for row in images:
+        key = (row["apex"], row["serial"])
+        if key in wanted:
+            ident[wanted[key]] = row["identity"]
+    if len(ident) != 3:
+        raise Missing("当前工作区缺少 vault-new/parent-new/relay-new 封存版本，无法生成潮线样例")
+    stations = station_names(db, bench)
+    steps = [{
+        "station": station,
+        "prepare": [100, 105, 110], "prepare_images": [ident["vault"]],
+        "repoint": [115, 120, 130, 140], "repoint_images": [ident["parent"]],
+        "retire": [150, 160, 170, 180], "retire_images": [ident["relay"]],
+    } for station in stations]
+    return {
+        "baseline_at": 0,
+        "apex": "tidal.test.",
+        "query": {"name": "www.tidal.test.", "kind": "A"},
+        "steps": steps,
+        "prefix": [{"station": stations[0], "at": 105, "apex": "tidal.test.",
+                    "query": {"name": "www.tidal.test.", "kind": "A"}}],
+        "reviews": [
+            {"at": 125, "stations": list(stations)},
+            {"at": 145, "stations": list(reversed(stations))},
+            {"at": 175, "stations": list(stations)},
+        ],
+    }
 
 
 def get(database, path):
@@ -31,6 +69,8 @@ def get(database, path):
             return get_image(db, bench, detail[1]).json()
         if len(detail) == 2 and detail[0] == "handoffs":
             return download(db, bench, detail[1])
+        if detail == ["rehearsal-example"]:
+            return rehearsal_example(db, bench)
     raise Missing("未找到接口")
 
 
@@ -55,6 +95,8 @@ def post(database, path, body):
             return compare(comparison_input(db, bench, body))
         if action == "replay":
             return replay(db, bench, body)
+        if action == "rehearsal":
+            return rehearse(db, bench, body)
         if action == "handoffs":
             receipt = seal(comparison_input(db, bench, body))
             save(db, bench, receipt)

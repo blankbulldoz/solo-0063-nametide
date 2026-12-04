@@ -17,6 +17,7 @@
       <button type="button" data-view="release">版本与发布</button>
       <button type="button" data-view="compare">候选对照</button>
       <button type="button" data-view="cache">缓存回放</button>
+      <button type="button" data-view="rehearsal">排程预演</button>
       <button type="button" data-view="handoff">交接核验</button>
     </nav>
     <p id="notice" role="status" hidden></p>
@@ -71,6 +72,16 @@ edge.relay.tidal.test. A</textarea></label>
 180 shoal tidal.test. absent.dock.tidal.test. AAAA
 205 shoal tidal.test. absent.dock.tidal.test. AAAA</textarea></label><button class="primary" type="submit">回放观察</button></form></section>
       <section class="panel"><h2>缓存时间表</h2><div id="cache-results" class="scroll-table" aria-live="polite"></div></section>
+    </section>
+    <section id="rehearsal" class="screen" hidden>
+      <section class="panel"><h2>发布前排程请求（只读，不写入发布时间线）</h2>
+        <form id="rehearsal-form" class="stack">
+          <label>排程请求 JSON<textarea name="document" rows="14" required></textarea></label>
+          <div class="buttons"><button type="button" id="load-rehearsal">填入潮线样例</button><button class="primary" type="submit">运行排程预演</button></div>
+        </form>
+        <p class="muted">每项操作用封存区版本指纹（*_images）；同一站点同一秒只能承担一项。载荷格式见 examples/rehearsal/。</p>
+      </section>
+      <section class="panel"><h2>排程结论与时间线</h2><div id="rehearsal-results" class="scroll-table" aria-live="polite"></div></section>
     </section>
     <section id="handoff" class="screen" hidden>
       <section class="panel"><h2>核验输入</h2><form id="verify-form" class="stack"><label>交接件 JSON<textarea name="capsule" rows="9" required></textarea></label><div class="buttons"><button class="primary" type="submit">核验并重算</button><button type="button" id="download">下载当前交接件</button></div></form></section>

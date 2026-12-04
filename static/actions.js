@@ -1,5 +1,5 @@
 import {api, asJSON, parseRows, pretty} from './api.js';
-import {cacheView, matrixView, node, pathView} from './render.js';
+import {cacheView, matrixView, node, pathView, rehearsalView} from './render.js';
 import {appendReleaseItem, readReleaseItems} from './release.js';
 
 const id = key => document.getElementById(key);
@@ -43,6 +43,14 @@ export function registerActions(state, run, refresh, show, notify, paintTimeline
       ({...location({at,station,apex}),query:query(name,kind)}));
     id('cache-results').replaceChildren(cacheView(await api(benchRoute('replay'), {events})));
   });
+  submit('rehearsal-form', async data => {
+    const report = await api(benchRoute('rehearsal'), asJSON(data.document));
+    id('rehearsal-results').replaceChildren(rehearsalView(report));
+  });
+  id('load-rehearsal').addEventListener('click', () => run(async () => {
+    const sample = await api(benchRoute('rehearsal-example'));
+    id('rehearsal-form').elements.document.value = pretty(sample);
+  }));
   submit('verify-form', async data => {
     const report = await api('verify',asJSON(data.capsule));
     id('verify-results').replaceChildren(node('p', `摘要及重算一致 · ${report.digest.slice(0,12)}`), matrixView(report.result));

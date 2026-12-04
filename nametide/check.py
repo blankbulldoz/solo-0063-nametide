@@ -147,9 +147,65 @@ def verify_handoff(call):
     return "空演练库可重算，外层完整性和结果摘要分别校验"
 
 
+def rehearsal(call):
+    listing = call(BENCH)
+    ident = {}
+    for row in listing["images"]:
+        if row["apex"] == "vault.tidal.test." and row["serial"] == 10:
+            ident["vault"] = row["identity"]
+        if row["apex"] == "tidal.test." and row["serial"] == 0:
+            ident["parent"] = row["identity"]
+        if row["apex"] == "relay.tidal.test." and row["serial"] == 81:
+            ident["relay"] = row["identity"]
+    need(len(ident) == 3, "预演需要 vault-new、parent-new、relay-new 三个封存版本")
+    before = len(listing["releases"])
+    step = {
+        "station": "firth",
+        "prepare": [100, 105, 110], "prepare_images": [ident["vault"]],
+        "repoint": [115, 120, 130], "repoint_images": [ident["parent"]],
+        "retire": [150, 160, 170], "retire_images": [ident["relay"]],
+    }
+    payload = {
+        "baseline_at": 0, "apex": APEX,
+        "query": {"name": "www.tidal.test.", "kind": "A"},
+        "steps": [step, {**step, "station": "shoal"}],
+        "prefix": [{"station": "firth", "at": 105, "apex": APEX,
+                    "query": {"name": "www.tidal.test.", "kind": "A"}}],
+        "reviews": [{"at": 125, "stations": ["firth", "shoal"]},
+                    {"at": 145, "stations": ["shoal", "firth"]}],
+    }
+    report = call(f"{BENCH}/rehearsal", payload)
+    need(report["feasible"] and report["read_only"] is True, "排程预演未给出只读可行方案")
+    need(len(call(BENCH)["releases"]) == before, "预演写入了发布时间线，违反只读")
+    need(all(len({report["assignments"][s]["prepare"],
+                  report["assignments"][s]["repoint"],
+                  report["assignments"][s]["retire"]}) == 3
+             for s in ("firth", "shoal")), "同一站点出现同秒多项操作")
+    # 同秒到期沿用名汐规则：错误载荷（同站同秒两项）应被拒绝。
+    clash = deepcopy(payload)
+    clash["steps"][0]["retire"] = [115]
+    call(f"{BENCH}/rehearsal", clash, 400)
+    # 缓存尾巴撞退场的不可排输入：必须返回 cache_tail 证据而非强行排出。
+    # 潮线链 TTL=40，前缀 105 秒取旧 → 145 秒到期；130 秒复查仍在尾巴内，
+    # 而两站可选退场 122/126 都早于复查，任何排程都会命中已退场地址。
+    unsat = deepcopy(payload)
+    unsat["prefix"] = [{"station": "firth", "at": 105, "apex": APEX,
+                        "query": {"name": "www.tidal.test.", "kind": "A"}}]
+    unsat["reviews"] = [{"at": 130, "stations": ["firth", "shoal"]}]
+    for entry in unsat["steps"]:
+        entry["prepare"] = [100, 108]
+        entry["repoint"] = [112, 116]
+        entry["retire"] = [122, 126]
+    bad = call(f"{BENCH}/rehearsal", unsat)
+    need(bad["feasible"] is False and
+         any(item.get("scope") == "cache_tail" for item in bad["blockers"]),
+         "缓存尾巴不可排场景未给出可检查证据")
+    return "只读预演给出最优排程与每站观察，同秒冲突被拒，不可排时给出缓存尾巴证据"
+
+
 WORKFLOWS = dict(setup=installation, images=images, publication=publication, authority=authority,
                  delegation=delegation, aliases=aliases, changes=changes, cache=cache, handoff=handoff,
-                 verification=verify_handoff)
+                 verification=verify_handoff, rehearsal=rehearsal)
 
 
 def demo_request(action, *, seed=True):

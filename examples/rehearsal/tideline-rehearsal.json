@@ -1,0 +1,54 @@
+{
+  "_comment": "潮线 www.tidal.test. 从 relay 切到 vault 的发布前排程预演请求。版本指纹在安装 tideline 工作区后由 /api/benches/tideline 的 images 清单按区+序列解析；tools/rehearsal_demo.py 会自动填充指纹后发送到 /api/benches/tideline/rehearsal。",
+  "baseline_at": 0,
+  "apex": "tidal.test.",
+  "query": {
+    "name": "www.tidal.test.",
+    "kind": "A"
+  },
+  "steps": [
+    {
+      "station": "firth",
+      "prepare": [100, 105, 110],
+      "prepare_versions": ["vault-new"],
+      "repoint": [115, 120, 130, 140],
+      "repoint_versions": ["parent-new"],
+      "retire": [150, 160, 170, 180],
+      "retire_versions": ["relay-new"]
+    },
+    {
+      "station": "shoal",
+      "prepare": [100, 105, 110],
+      "prepare_versions": ["vault-new"],
+      "repoint": [115, 120, 130, 140],
+      "repoint_versions": ["parent-new"],
+      "retire": [150, 160, 170, 180],
+      "retire_versions": ["relay-new"]
+    }
+  ],
+  "prefix": [
+    {
+      "station": "firth",
+      "at": 105,
+      "apex": "tidal.test.",
+      "query": {
+        "name": "www.tidal.test.",
+        "kind": "A"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "at": 125,
+      "stations": ["firth", "shoal"]
+    },
+    {
+      "at": 145,
+      "stations": ["shoal", "firth"]
+    },
+    {
+      "at": 175,
+      "stations": ["firth", "shoal"]
+    }
+  ]
+}

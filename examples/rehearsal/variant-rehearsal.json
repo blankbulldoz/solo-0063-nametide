@@ -1,0 +1,50 @@
+{
+  "_comment": "小变体排程请求：逐站选各自最早改指会让 alpha 的旧缓存尾巴在 130 秒复查时命中已退场地址；最优搜索把退场推迟到缓存到期之后。版本标签由 tools/rehearsal_demo.py 解析为指纹。",
+  "baseline_at": 0,
+  "apex": "tide.test.",
+  "query": {
+    "name": "www.tide.test.",
+    "kind": "A"
+  },
+  "steps": [
+    {
+      "station": "alpha",
+      "prepare": [100],
+      "prepare_versions": ["vault-new"],
+      "repoint": [110],
+      "repoint_versions": ["parent-new"],
+      "retire": [120, 165, 170],
+      "retire_versions": ["relay-new"]
+    },
+    {
+      "station": "beta",
+      "prepare": [105],
+      "prepare_versions": ["vault-new"],
+      "retire": [125, 165, 170],
+      "retire_versions": ["relay-new"],
+      "repoint": [115],
+      "repoint_versions": ["parent-new"]
+    }
+  ],
+  "prefix": [
+    {
+      "station": "alpha",
+      "at": 100,
+      "apex": "tide.test.",
+      "query": {
+        "name": "www.tide.test.",
+        "kind": "A"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "at": 130,
+      "stations": ["alpha", "beta"]
+    },
+    {
+      "at": 150,
+      "stations": ["beta", "alpha"]
+    }
+  ]
+}
