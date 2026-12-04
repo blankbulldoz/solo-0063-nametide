@@ -50,6 +50,10 @@
     {
       "workflow_id": "verification",
       "command": "python3 -m nametide.check verification"
+    },
+    {
+      "workflow_id": "bootstrap",
+      "command": "python3 -m nametide.check bootstrap"
     }
   ]
 }

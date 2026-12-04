@@ -1,5 +1,6 @@
 import {api, asJSON, parseRows, pretty} from './api.js';
 import {cacheView, matrixView, node, pathView} from './render.js';
+import {bootstrapView, fillBootstrapForm} from './bootstrap.js';
 import {appendReleaseItem, readReleaseItems} from './release.js';
 
 const id = key => document.getElementById(key);
@@ -42,6 +43,44 @@ export function registerActions(state, run, refresh, show, notify, paintTimeline
     const events = parseRows(data.events,5).map(([at,station,apex,name,kind]) =>
       ({...location({at,station,apex}),query:query(name,kind)}));
     id('cache-results').replaceChildren(cacheView(await api(benchRoute('replay'), {events})));
+  });
+  submit('bootstrap-form', async data => {
+    const endpoints = asJSON(data.endpoints);
+    if (!Array.isArray(endpoints)) throw new Error('endpoints 必须是 JSON 数组');
+    let oldReferral = null;
+    if (data.old_referral && data.old_referral.trim()) oldReferral = asJSON(data.old_referral);
+    const payload = {
+      parent: data.parent, delegation: data.delegation, station: data.station,
+      start: Number(data.start), end: Number(data.end), endpoints,
+      ...(data.parent_address && data.parent_address.trim()
+        ? {parent_address: data.parent_address.trim()} : {}),
+      ...(oldReferral ? {old_referral: oldReferral} : {}),
+    };
+    const report = await api(benchRoute('bootstrap'), payload);
+    id('bootstrap-results').replaceChildren(bootstrapView(report));
+  });
+  id('load-bootstrap-sample').addEventListener('click', () => run(async () => {
+    const sample = await api('bootstrap-sample');
+    fillBootstrapForm(id('bootstrap-form'), sample);
+    notify('环潮剧本已填入；在 ringline 工作区运行可复现环死锁与独立路径恢复');
+  }));
+  id('install-ringline').addEventListener('click', () => run(async () => {
+    const bundle = await api('ringline-bundle');
+    try {
+      await api('benches', bundle);
+    } catch (error) {
+      if (!/已存在/.test(error.message)) throw error;
+    }
+    await refresh('ringline');
+    const sample = await api('bootstrap-sample');
+    fillBootstrapForm(id('bootstrap-form'), sample);
+    notify('环潮衍生工作区已切换，剧本已填入；点击“运行引导演练”查看两条证据线');
+  }));
+  document.querySelector('[data-view="bootstrap"]').addEventListener('click', () => {
+    const form = id('bootstrap-form');
+    if (!form.elements.endpoints.value.trim()) {
+      api('bootstrap-sample').then(sample => fillBootstrapForm(form, sample)).catch(() => {});
+    }
   });
   submit('verify-form', async data => {
     const report = await api('verify',asJSON(data.capsule));

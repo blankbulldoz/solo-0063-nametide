@@ -3,6 +3,7 @@ import argparse
 from copy import deepcopy
 import json
 from pathlib import Path
+import time
 from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.error import HTTPError
@@ -14,6 +15,7 @@ from .web.server import create_server
 
 BENCH = "benches/tideline"
 APEX = "tidal.test."
+RING_BENCH = "benches/ringline"
 
 
 def example(name):
@@ -147,9 +149,102 @@ def verify_handoff(call):
     return "空演练库可重算，外层完整性和结果摘要分别校验"
 
 
+def bootstrap(call):
+    bundle = example("ringline.json")
+    drill = example("bootstrap-ring.json")
+    need(bundle["name"] == "ringline" and len(bundle["zones"]) == 14, "环潮衍生工作区数据缺失")
+    need(call("bootstrap-sample")["delegation"] == "relay.tidal.test.", "引导剧本样例接口缺失")
+    need(call("ringline-bundle")["name"] == "ringline", "环潮工作区样例接口缺失")
+    if any(row["name"] == "ringline" for row in call("benches")["benches"]):
+        ring = call(RING_BENCH)
+        need(len(ring["images"]) == len(bundle["zones"]), "种子环潮工作区区版本不全")
+    else:
+        installed = call("benches", bundle)
+        need(installed["name"] == "ringline" and installed["generation"] == 1, "环潮衍生工作区安装失败")
+    before = call(RING_BENCH)
+    started = time.perf_counter()
+    report = call(f"{RING_BENCH}/bootstrap", drill)
+    elapsed = time.perf_counter() - started
+    need(elapsed < 10, f"一百万秒跨度演练耗时过长：{elapsed:.2f}s")
+    need(report["span"] == 1_000_000 and report["evaluated_intervals"] == 6,
+         "百万秒跨度应按六个事件区间求值")
+    expected = [(0, 120, "reachable", None), (120, 140, "blocked", "endpoint_mismatch"),
+                (140, 400, "reachable", None), (400, 900000, "blocked", "bootstrap_cycle"),
+                (900000, 1000000, "reachable", None)]
+    got = [(s["from"], s["to"], s["cold"]["status"], s["cold"]["reason"]) for s in report["segments"]]
+    need(got == expected, f"可达时段划分不符：{got}")
+    need(report["reachable_ranges"]["cold"] == [[0, 120], [140, 400], [900000, 1000000]],
+         "冷启动引荐可达区间错误")
+    need(report["reachable_ranges"]["old"] == [[0, 1000000]], "旧引荐持有路径应全程可达")
+    need(all(s["old"]["reachable"] for s in report["segments"]), "旧引荐证据线必须在全部时段可走")
+    cycle_segment = report["segments"][3]["cold"]
+    need(any(step["kind"] == "cycle" and "ring.tidal.test." in step["path"]
+             for step in cycle_segment["steps"]), "环上互等的环证据缺失")
+    fixed = report["segments"][4]["cold"]
+    kinds = [step["kind"] for step in fixed["steps"]]
+    need("cycle" in kinds and "address_query" in kinds
+         and any(step["kind"] == "endpoint_match" and step["name"] == "ns-indep.ring.tidal.test."
+                 and step["ok"] for step in fixed["steps"]),
+         "独立路径打通环的证据链缺失")
+    need(fixed["matched"]["name"] == "ns-r1.ring.tidal.test." and fixed["matched"]["ip"] == "198.51.100.71",
+         "独立路径后应沿已建立权威路径取到环内 NS 地址并匹配子区端点")
+    alias = call(f"{RING_BENCH}/bootstrap-drill", drill)
+    need([(s["from"], s["to"]) for s in alias["segments"]] == [(0, 120), (120, 140), (140, 400),
+                                                               (400, 900000), (900000, 1000000)],
+         "bootstrap-drill 动作别名不可用")
+    # 边界直接复验：窄窗口与全量分段在边界秒上一致。
+    probes = {119: ("reachable", None), 120: ("blocked", "endpoint_mismatch"),
+              139: ("blocked", "endpoint_mismatch"), 140: ("reachable", None),
+              399: ("reachable", None), 400: ("blocked", "bootstrap_cycle"),
+              899999: ("blocked", "bootstrap_cycle"), 900000: ("reachable", None)}
+    for at, (status, reason) in probes.items():
+        narrow = {**drill, "start": at, "end": at + 1}
+        segment = call(f"{RING_BENCH}/bootstrap", narrow)["segments"][0]
+        need(segment["cold"]["status"] == status and segment["cold"]["reason"] == reason,
+             f"边界 {at} 秒复验应为 {status}/{reason}，实际 {segment['cold']['status']}/{segment['cold']['reason']}")
+        need(segment["old"]["reachable"], f"边界 {at} 秒旧引荐路径应仍可走")
+    # 旧 NS 与地址按各自 TTL 到期：边界进入分段并改变证据状态。
+    ttl_drill = deepcopy(drill)
+    ttl_drill.update({"start": 0, "end": 300})
+    ttl_drill["old_referral"] = {
+        "fetched_at": 0, "cut": "relay.tidal.test.", "ns_ttl": 100,
+        "ns": ["ns-a.relay.tidal.test."],
+        "addresses": [{"name": "ns-a.relay.tidal.test.", "ip": "198.51.100.53", "ttl": 60}]}
+    ttl_report = call(f"{RING_BENCH}/bootstrap", ttl_drill)
+    need(60 in ttl_report["boundaries"] and 100 in ttl_report["boundaries"], "旧 TTL 到期边界未入分段")
+    by_from = {s["from"]: s for s in ttl_report["segments"]}
+    expired_addr = [st for st in by_from[60]["old"]["steps"]
+                    if st["kind"] == "cache_address" and st["state"] == "expired"]
+    expired_ns = [st for st in by_from[100]["old"]["steps"]
+                  if st["kind"] == "cache_ns" and st["state"] == "expired"]
+    need(expired_addr and expired_ns and by_from[100]["old"]["mode"] == "fresh_fallback",
+         "旧 NS/地址须按各自 TTL 到期并退回新引荐")
+    need(by_from[120]["old"]["status"] == "blocked" and by_from[120]["old"]["reason"] == "endpoint_mismatch",
+         "旧引荐到期后应与冷启动同样遭遇发布错峰")
+    # 只读：演练不改变工作区代次与发布时间线。
+    after = call(RING_BENCH)
+    need(after["generation"] == before["generation"] and len(after["releases"]) == len(before["releases"]),
+         "引导演练不得写入工作区")
+    # 输入契约。
+    call(f"{RING_BENCH}/bootstrap", {**drill, "station": "ghost"}, 404)
+    bad_ip = deepcopy(drill)
+    bad_ip["endpoints"] = [dict(drill["endpoints"][0], ns=[
+        {"name": "ns-a.relay.tidal.test.", "addresses": ["999.1.1.1"]}])]
+    call(f"{RING_BENCH}/bootstrap", bad_ip, 400)
+    overlap = deepcopy(drill)
+    overlap["endpoints"] = drill["endpoints"][:2] + [{
+        "zone": "relay.tidal.test.", "station": "firth", "from": 10, "to": 20,
+        "ns": [{"name": "ns-a.relay.tidal.test.", "addresses": ["198.51.100.53"]}]}]
+    call(f"{RING_BENCH}/bootstrap", overlap, 400)
+    bad_cut = deepcopy(drill)
+    bad_cut["old_referral"] = {**drill["old_referral"], "cut": "other.test."}
+    call(f"{RING_BENCH}/bootstrap", bad_cut, 400)
+    return "百万秒分段、边界复验、旧引荐 TTL、环死锁与独立路径恢复均有证据，演练只读"
+
+
 WORKFLOWS = dict(setup=installation, images=images, publication=publication, authority=authority,
                  delegation=delegation, aliases=aliases, changes=changes, cache=cache, handoff=handoff,
-                 verification=verify_handoff)
+                 verification=verify_handoff, bootstrap=bootstrap)
 
 
 def demo_request(action, *, seed=True):

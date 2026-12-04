@@ -11,3 +11,7 @@ def seed(db):
             return
         with (EXAMPLES / "tideline.json").open(encoding="utf-8") as source:
             install(connection, json.load(source))
+        ringline_path = EXAMPLES / "ringline.json"
+        if ringline_path.exists():
+            with ringline_path.open(encoding="utf-8") as source:
+                install(connection, json.load(source))

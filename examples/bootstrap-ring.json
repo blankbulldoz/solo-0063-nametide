@@ -1,0 +1,157 @@
+{
+  "parent": "tidal.test.",
+  "delegation": "relay.tidal.test.",
+  "station": "firth",
+  "start": 0,
+  "end": 1000000,
+  "parent_address": "192.0.2.53",
+  "endpoints": [
+    {
+      "zone": "relay.tidal.test.",
+      "station": "firth",
+      "from": 0,
+      "to": 140,
+      "ns": [
+        {
+          "name": "ns-a.relay.tidal.test.",
+          "addresses": [
+            "198.51.100.53"
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "relay.tidal.test.",
+      "station": "firth",
+      "from": 140,
+      "to": 400,
+      "ns": [
+        {
+          "name": "ns-b.relay.tidal.test.",
+          "addresses": [
+            "198.51.100.54"
+          ]
+        },
+        {
+          "name": "ns-a.relay.tidal.test.",
+          "addresses": [
+            "198.51.100.53"
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "relay.tidal.test.",
+      "station": "firth",
+      "from": 400,
+      "to": 900000,
+      "ns": [
+        {
+          "name": "ns-a.relay.tidal.test.",
+          "addresses": [
+            "198.51.100.53"
+          ]
+        },
+        {
+          "name": "ns-r1.ring.tidal.test.",
+          "addresses": [
+            "198.51.100.71"
+          ]
+        },
+        {
+          "name": "ns-r2.ring.tidal.test.",
+          "addresses": [
+            "198.51.100.72"
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "relay.tidal.test.",
+      "station": "firth",
+      "from": 900000,
+      "to": 1000000,
+      "ns": [
+        {
+          "name": "ns-a.relay.tidal.test.",
+          "addresses": [
+            "198.51.100.53"
+          ]
+        },
+        {
+          "name": "ns-r1.ring.tidal.test.",
+          "addresses": [
+            "198.51.100.71"
+          ]
+        },
+        {
+          "name": "ns-r2.ring.tidal.test.",
+          "addresses": [
+            "198.51.100.72"
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "ring.tidal.test.",
+      "station": "firth",
+      "from": 0,
+      "to": 900000,
+      "ns": [
+        {
+          "name": "ns-d1.relay.tidal.test.",
+          "addresses": [
+            "198.51.100.61"
+          ]
+        },
+        {
+          "name": "ns-d2.relay.tidal.test.",
+          "addresses": [
+            "198.51.100.62"
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "ring.tidal.test.",
+      "station": "firth",
+      "from": 900000,
+      "to": 1000000,
+      "ns": [
+        {
+          "name": "ns-indep.ring.tidal.test.",
+          "addresses": [
+            "198.51.100.77"
+          ]
+        },
+        {
+          "name": "ns-d1.relay.tidal.test.",
+          "addresses": [
+            "198.51.100.61"
+          ]
+        },
+        {
+          "name": "ns-d2.relay.tidal.test.",
+          "addresses": [
+            "198.51.100.62"
+          ]
+        }
+      ]
+    }
+  ],
+  "old_referral": {
+    "fetched_at": 0,
+    "cut": "relay.tidal.test.",
+    "ns_ttl": 1000000,
+    "ns": [
+      "ns-a.relay.tidal.test."
+    ],
+    "addresses": [
+      {
+        "name": "ns-a.relay.tidal.test.",
+        "ip": "198.51.100.53",
+        "ttl": 1000000
+      }
+    ]
+  }
+}

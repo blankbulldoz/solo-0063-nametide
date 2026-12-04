@@ -1,4 +1,5 @@
 from nametide.errors import Missing
+from nametide.lab.bootstrap import bootstrap_run
 from nametide.lab.compare import compare, comparison_input
 from nametide.lab.inspect import observe
 from nametide.lab.install import install
@@ -12,14 +13,19 @@ from nametide.zone.image import read_image
 from .paths import EXAMPLES
 
 WRITES = {"images", "releases", "handoffs"}
+EXAMPLE_FILES = {
+    "example": "tideline.json",
+    "bootstrap-sample": "bootstrap-ring.json",
+    "ringline-bundle": "ringline.json",
+}
 
 
 def get(database, path):
     with database.connection() as db:
         if path == ["benches"]:
             return {"benches": list_benches(db)}
-        if path == ["example"]:
-            return (EXAMPLES / "tideline.json").read_bytes()
+        if len(path) == 1 and path[0] in EXAMPLE_FILES:
+            return (EXAMPLES / EXAMPLE_FILES[path[0]]).read_bytes()
         if len(path) < 2 or path[0] != "benches":
             raise Missing("未找到接口")
         bench, detail = path[1], path[2:]
@@ -55,6 +61,8 @@ def post(database, path, body):
             return compare(comparison_input(db, bench, body))
         if action == "replay":
             return replay(db, bench, body)
+        if action in ("bootstrap", "bootstrap-drill"):
+            return bootstrap_run(db, bench, body)
         if action == "handoffs":
             receipt = seal(comparison_input(db, bench, body))
             save(db, bench, receipt)

@@ -17,6 +17,7 @@
       <button type="button" data-view="release">版本与发布</button>
       <button type="button" data-view="compare">候选对照</button>
       <button type="button" data-view="cache">缓存回放</button>
+      <button type="button" data-view="bootstrap">委派引导</button>
       <button type="button" data-view="handoff">交接核验</button>
     </nav>
     <p id="notice" role="status" hidden></p>
@@ -71,6 +72,33 @@ edge.relay.tidal.test. A</textarea></label>
 180 shoal tidal.test. absent.dock.tidal.test. AAAA
 205 shoal tidal.test. absent.dock.tidal.test. AAAA</textarea></label><button class="primary" type="submit">回放观察</button></form></section>
       <section class="panel"><h2>缓存时间表</h2><div id="cache-results" class="scroll-table" aria-live="polite"></div></section>
+    </section>
+    <section id="bootstrap" class="screen" hidden>
+      <div class="panel controls">
+        <h2>委派引导演练 · 只读</h2>
+        <p class="muted boot-intro">观察者只持有父区地址：按父区当秒引荐的 NS 与地址线索起步；区内 NS 可用父区 glue，跨区 NS 地址只能沿已打通的权威路径查询，取得的地址还须命中所选站点当秒实际服务的子区端点。冷启动新引荐与持有旧引荐（各事实按各自 TTL 到期）两条证据线按时间分段给出可达结果。</p>
+        <form id="bootstrap-form" class="stack">
+          <div class="fields bootstrap-fields">
+            <label>父区<input name="parent" list="known-zones" value="tidal.test." required></label>
+            <label>委派名<input name="delegation" value="relay.tidal.test." required></label>
+            <label>站点<select name="station" data-stations></select></label>
+            <label>起秒<input name="start" type="number" min="0" max="2147483647" value="0" required></label>
+            <label>止秒<input name="end" type="number" min="0" max="2147483647" value="1000000" required></label>
+            <label>父区地址（可选）<input name="parent_address" placeholder="留空取父区顶点 glue"></label>
+          </div>
+          <label>子区各站点各时段实际服务的 NS 名与 IP（endpoints JSON 数组）
+            <textarea name="endpoints" rows="10" placeholder='[{"zone":"relay.tidal.test.","station":"firth","from":0,"to":400,"ns":[{"name":"ns-a.relay.tidal.test.","addresses":["198.51.100.53"]}]}]' required></textarea></label>
+          <label>可选旧引荐取数记录（NS 与地址按各自 TTL 到期；留空只评估冷启动）
+            <textarea name="old_referral" rows="8" placeholder='{"fetched_at":0,"cut":"relay.tidal.test.","ns_ttl":900000,"ns":["ns-a.relay.tidal.test."],"addresses":[{"name":"ns-a.relay.tidal.test.","ip":"198.51.100.53","ttl":800000}]}'></textarea></label>
+          <div class="buttons">
+            <button class="primary" type="submit">运行引导演练</button>
+            <button type="button" id="install-ringline">安装环潮衍生工作区</button>
+            <button type="button" id="load-bootstrap-sample">填入环潮剧本</button>
+          </div>
+          <p class="muted">推荐顺序：先「安装环潮衍生工作区」（潮线的环上互等变体，自动切换），再「填入环潮剧本」，最后运行。剧本演示旧引荐全程可走、新引荐在 [400,900000) 被引导环卡住、900000 秒环上新增独立 glue 路径后恢复；跨度一百万秒按边界事件分段，可在窄窗口复验任一边界。</p>
+        </form>
+      </div>
+      <section class="panel"><h2>可达时段与引导证据</h2><div id="bootstrap-results" class="stack" aria-live="polite"><p class="muted">等待执行。</p></div></section>
     </section>
     <section id="handoff" class="screen" hidden>
       <section class="panel"><h2>核验输入</h2><form id="verify-form" class="stack"><label>交接件 JSON<textarea name="capsule" rows="9" required></textarea></label><div class="buttons"><button class="primary" type="submit">核验并重算</button><button type="button" id="download">下载当前交接件</button></div></form></section>
