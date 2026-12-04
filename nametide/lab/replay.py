@@ -1,4 +1,3 @@
-from nametide.authority.chain import follow
 from nametide.authority.query import read_question
 from nametide.errors import object_value, require, sequence
 from nametide.resolver import ObserverCache
@@ -23,14 +22,31 @@ def replay(db, bench, raw):
         previous = at
         apex = domain(event.get("apex"))
         question = read_question(event.get("query"))
-        cached = cache.lookup(apex, question, at)
-        hit = cached is not None
-        if not hit:
-            key = (station, at)
-            if key not in views:
-                views[key] = at_station(db, bench, station, at)
-            answer = follow(views[key], apex, question)
-            cached = cache.remember(apex, question, at, station, answer)
-        observations.append({"at": at, "station": station, "query": question.json(),
-                             **cached.observation(at, hit)})
+        key = (station, at)
+        if key not in views:
+            views[key] = at_station(db, bench, station, at)
+        lens = views[key]
+        answer = cache.walk(lens, apex, question, at, station)
+        segments = answer["segments"]
+        states = [segment["cache"] for segment in segments]
+        overall = "hit" if states and all(state == "hit" for state in states) else (
+            "miss" if all(state == "miss" for state in states) else "partial")
+        stations_seen = [segment["source_station"] for segment in segments]
+        fetched = [segment["fetched_at"] for segment in segments]
+        boundaries = [segment["expires_at"] for segment in segments
+                      if segment["expires_at"] is not None]
+        expires_at = min(boundaries) if boundaries else None
+        observations.append({
+            "at": at,
+            "station": station,
+            "query": question.json(),
+            "cache": overall,
+            "fetched_at": min(fetched),
+            "source_station": stations_seen[0] if len(set(stations_seen)) == 1 else None,
+            "source_stations": stations_seen,
+            "expires_at": expires_at,
+            "remaining": (expires_at - at) if expires_at is not None else None,
+            "segments": segments,
+            "response": {key: value for key, value in answer.items() if key != "segments"},
+        })
     return {"events": observations}

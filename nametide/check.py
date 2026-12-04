@@ -117,13 +117,91 @@ def changes(call):
 
 
 def cache(call):
-    payload = example("paced.json")
+    payload = example("segmented.json")
     events = call(f"{BENCH}/replay", payload)["events"]
-    need(events[1]["source_station"] == "firth" and events[3]["cache"] == "hit" and events[4]["cache"] == "miss",
-         "缓存错过跨站取数来源或到期边界")
-    need(events[6]["cache"] == "hit" and events[7]["cache"] == "miss", "NXDOMAIN 未按名称跨类型复用")
-    call(f"{BENCH}/replay", {"events": list(reversed(payload["events"]))}, 400)
-    return "跨站缓存源、否定缓存类型范围和到期秒均可复核"
+
+    def find(at, name):
+        return next(event for event in events if event["at"] == at and event["query"]["name"] == name)
+
+    def segment(event, name):
+        return next(item for item in event["segments"] if item["hop"]["question"]["name"] == name)
+
+    first = find(100, "www.tidal.test.")
+    need(first["cache"] == "miss"
+         and [item["cache"] for item in first["segments"]] == ["miss", "miss"],
+         "首个链的每一跳都应新取")
+    # A second alias chain stitches its fresh first hop onto the cached endpoint.
+    joined = find(100, "turn.tidal.test.")
+    need(joined["cache"] == "partial"
+         and segment(joined, "turn.tidal.test.")["cache"] == "miss"
+         and segment(joined, "edge.relay.tidal.test.")["cache"] == "hit",
+         "同一回答应拼接新取别名与已缓存终点")
+    need(find(110, "turn.tidal.test.")["cache"] == "hit", "整条链仍有效时应整链命中")
+    # At the alias expiry second only the missing hop is refetched; the endpoint keeps serving.
+    retargeted = find(125, "turn.tidal.test.")
+    need(retargeted["cache"] == "miss"
+         and [hop["question"]["name"] for hop in retargeted["response"]["hops"]]
+         == ["turn.tidal.test.", "edge.vault.tidal.test."], "别名到期重取后应跟随改指目标")
+    need(find(131, "turn.tidal.test.")["cache"] == "hit", "改指后新链整体仍在有效期内")
+    # After retarget the old endpoint is absent from the new path but remains usable directly.
+    still_old = find(132, "www.tidal.test.")
+    need(still_old["cache"] == "hit"
+         and [hop["question"]["name"] for hop in still_old["response"]["hops"]][-1]
+         == "edge.relay.tidal.test.", "未到期的旧别名链应继续走旧终点")
+    old_endpoint = find(132, "edge.relay.tidal.test.")
+    need(old_endpoint["cache"] == "hit" and old_endpoint["source_station"] == "firth",
+         "改指后旧终点缓存仍可由直接查询使用")
+    refreshed_endpoint = find(140, "edge.relay.tidal.test.")
+    need(refreshed_endpoint["cache"] == "miss"
+         and refreshed_endpoint["response"]["status"] == "nodata",
+         "旧终点到期后直接查询应在截止秒重新取数")
+    # A request from another station reuses cached hops and preserves each hop's source station.
+    cross = find(141, "www.tidal.test.")
+    need(cross["station"] == "shoal" and cross["cache"] == "hit"
+         and {item["source_station"] for item in cross["segments"]} == {"firth"},
+         "跨站请求应沿用缓存跳并保留其原始源站点")
+    # The edge.relay refetch at 140 came from firth; later shoal walks keep that provenance on the hop.
+    carried = find(150, "www.tidal.test.")
+    need(segment(carried, "edge.relay.tidal.test.")["source_station"] == "firth",
+         "缓存跳的源站点不应被请求站点覆盖")
+    # NXDOMAIN is reusable for another type of the same name; NODATA stays type-scoped.
+    need(find(151, "gap.vault.tidal.test.")["response"]["status"] == "nxdomain",
+         "缺名称应返回 NXDOMAIN")
+    need(find(154, "gap.vault.tidal.test.")["segments"][0]["cache"] == "hit",
+         "NXDOMAIN 应可用于同名其他类型")
+    need(find(152, "branch.tidal.test.")["response"]["status"] == "nodata",
+         "现有名称缺类型应返回 NODATA")
+    txt = find(153, "branch.tidal.test.")
+    need(txt["segments"][0]["cache"] == "miss" and txt["response"]["status"] == "answer",
+         "NODATA 不应复用到其他类型，别名本身也不应被当作不存在")
+    # Negative cache lives until the expiry second (half-open), then refetches.
+    need(find(197, "branch.tidal.test.")["segments"][0]["cache"] == "miss",
+         "NODATA 到达截止秒应重新取数")
+    need(find(191, "gap.vault.tidal.test.")["segments"][0]["cache"] == "hit", "到期前否定缓存仍应命中")
+    need(find(201, "gap.vault.tidal.test.")["segments"][0]["cache"] == "miss",
+         "NXDOMAIN 到期秒为半开区间，应重新取数")
+    # Once the new zone is ready, the endpoint is reachable and its cached answer is reused.
+    ready = find(191, "edge.vault.tidal.test.")
+    need(ready["response"]["status"] == "answer" and find(192, "edge.vault.tidal.test.")["cache"] == "hit",
+         "就绪终点应能直接查询并被缓存复用")
+    full = find(220, "www.tidal.test.")
+    need(full["cache"] == "miss" and full["response"]["target"] == "edge.vault.tidal.test.",
+         "旧链全部到期后应整体重取并切换到新终点")
+    need(find(231, "turn.tidal.test.")["cache"] == "partial",
+         "后到的别名应复用刚缓存的新终点")
+    # Every segment carries source station, fetch second, hit state and validity window.
+    for event in events:
+        for item in event["segments"]:
+            need(set(item) >= {"cache", "fetched_at", "source_station", "expires_at", "hop"},
+                 "每一跳须展示来源站点、取数秒、命中情况和有效期")
+
+    # The legacy whole-path example still replays under per-hop freshness semantics.
+    paced = example("paced.json")
+    legacy = call(f"{BENCH}/replay", paced)["events"]
+    need(legacy[6]["cache"] == "hit" and legacy[7]["cache"] == "miss",
+         "NXDOMAIN 未按名称跨类型复用或半开到期失效")
+    call(f"{BENCH}/replay", {"events": list(reversed(paced["events"]))}, 400)
+    return "逐跳缓存、改指终点切换、否定缓存类型范围和到期秒均可复核"
 
 
 def handoff(call):

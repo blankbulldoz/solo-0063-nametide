@@ -1,0 +1,29 @@
+{
+  "events": [
+    {"station": "firth", "at": 100, "apex": "tidal.test.", "query": {"name": "www.tidal.test.", "kind": "A"}},
+    {"station": "firth", "at": 100, "apex": "tidal.test.", "query": {"name": "turn.tidal.test.", "kind": "A"}},
+    {"station": "firth", "at": 110, "apex": "tidal.test.", "query": {"name": "turn.tidal.test.", "kind": "A"}},
+    {"station": "firth", "at": 125, "apex": "tidal.test.", "query": {"name": "turn.tidal.test.", "kind": "A"}},
+    {"station": "firth", "at": 125, "apex": "tidal.test.", "query": {"name": "turn.tidal.test.", "kind": "AAAA"}},
+    {"station": "firth", "at": 131, "apex": "tidal.test.", "query": {"name": "turn.tidal.test.", "kind": "A"}},
+    {"station": "firth", "at": 132, "apex": "tidal.test.", "query": {"name": "www.tidal.test.", "kind": "A"}},
+    {"station": "firth", "at": 132, "apex": "relay.tidal.test.", "query": {"name": "edge.relay.tidal.test.", "kind": "A"}},
+    {"station": "firth", "at": 140, "apex": "relay.tidal.test.", "query": {"name": "edge.relay.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 141, "apex": "tidal.test.", "query": {"name": "www.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 150, "apex": "tidal.test.", "query": {"name": "www.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 151, "apex": "vault.tidal.test.", "query": {"name": "gap.vault.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 152, "apex": "tidal.test.", "query": {"name": "branch.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 153, "apex": "tidal.test.", "query": {"name": "branch.tidal.test.", "kind": "TXT"}},
+    {"station": "shoal", "at": 154, "apex": "vault.tidal.test.", "query": {"name": "gap.vault.tidal.test.", "kind": "AAAA"}},
+    {"station": "shoal", "at": 155, "apex": "tidal.test.", "query": {"name": "www.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 171, "apex": "vault.tidal.test.", "query": {"name": "gap.vault.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 175, "apex": "tidal.test.", "query": {"name": "turn.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 191, "apex": "vault.tidal.test.", "query": {"name": "gap.vault.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 191, "apex": "vault.tidal.test.", "query": {"name": "edge.vault.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 192, "apex": "vault.tidal.test.", "query": {"name": "edge.vault.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 197, "apex": "tidal.test.", "query": {"name": "branch.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 201, "apex": "vault.tidal.test.", "query": {"name": "gap.vault.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 220, "apex": "tidal.test.", "query": {"name": "www.tidal.test.", "kind": "A"}},
+    {"station": "shoal", "at": 231, "apex": "tidal.test.", "query": {"name": "turn.tidal.test.", "kind": "A"}}
+  ]
+}

@@ -63,6 +63,14 @@
             ]
           },
           {
+            "owner": "turn.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 25,
+            "values": [
+              "edge.relay.tidal.test."
+            ]
+          },
+          {
             "owner": "loop.tidal.test.",
             "kind": "CNAME",
             "ttl": 30,
@@ -182,6 +190,14 @@
             "owner": "www.tidal.test.",
             "kind": "CNAME",
             "ttl": 120,
+            "values": [
+              "edge.vault.tidal.test."
+            ]
+          },
+          {
+            "owner": "turn.tidal.test.",
+            "kind": "CNAME",
+            "ttl": 25,
             "values": [
               "edge.vault.tidal.test."
             ]

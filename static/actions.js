@@ -43,6 +43,11 @@ export function registerActions(state, run, refresh, show, notify, paintTimeline
       ({...location({at,station,apex}),query:query(name,kind)}));
     id('cache-results').replaceChildren(cacheView(await api(benchRoute('replay'), {events})));
   });
+  id('load-replay-example').addEventListener('click', () => run(async () => {
+    const document = await api('replay-example');
+    id('cache-form').elements.events.value = document.events
+      .map(event => `${event.at} ${event.station} ${event.apex} ${event.query.name} ${event.query.kind}`).join('\n');
+  }));
   submit('verify-form', async data => {
     const report = await api('verify',asJSON(data.capsule));
     id('verify-results').replaceChildren(node('p', `摘要及重算一致 · ${report.digest.slice(0,12)}`), matrixView(report.result));

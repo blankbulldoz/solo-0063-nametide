@@ -13,7 +13,7 @@ python3 -m nametide
 1. 打开**权威探测**，用 `firth`、130 秒、`tidal.test.` 查询 `www.tidal.test.` 的 `A`。跟随别名可见金库子区的 `203.0.113.20`。切到 `shoal` 重查可见新别名已发布，但金库区的地址要到 155 秒才开始服务。
 2. 把名称换成 `dock.tidal.test.`，查看空非终端的 `NODATA`；把名称换成 `missing.dock.tidal.test.`，查看缺少合成源的 `NXDOMAIN`。父区查询 `ghost.relay.tidal.test.` 会得到引荐和地址线索。
 3. 用**候选对照**查看基准与候选，以**封存交接件**保存同一组输入。交接页可下载 JSON 或读回 JSON 独立核验。验证器以归档证据重算，可在 `--empty` 实例运行。
-4. 打开**缓存回放**，直接运行默认事件。118 秒从 `firth` 取到的完整旧链，到 158 秒才改从请求站点取数。缓存行的查询展开后显示原始回答。请求的站点和源站点可以不同。
+4. 打开**缓存回放**，直接运行默认事件，或点「载入逐跳示例」填入 `examples/segmented.json`。缓存按跳存放：某一跳到期后只从本次请求站点重取缺的那一跳，后续仍有效且确实属于当前名称链的记录继续命中，回答会拼接不同站点、不同取数秒的片段。展开每行可见每一跳的来源站点、原始取数秒、命中情况和有效期。别名改指后，旧终点缓存仍可由直接查询使用，但不会出现在新目标路径里；`NXDOMAIN` 按名称复用于其他类型，`NODATA` 只适用原类型。同秒事件按输入次序执行，到期边界为半开区间。
 5. 在**版本与发布**载入任意映像并编辑序列和记录，封存后才可选为发布项。整批确认使用页面所见代次，并要求每个站点/区严格递增。刷新浏览器可获取其他会话刚写入的代次。可复制内置文件安装一个独立工作区。
 
 ## HTTP 结果
@@ -26,7 +26,7 @@ python3 -m nametide
 | 站点发布 | `POST /api/benches/{bench}/releases` | `expected` 和按添加顺序排列的 `releases`，每项用 `station`、`at`、`identity` |
 | 单次探测 | `POST /api/benches/{bench}/observe` | `station`、`at`、`apex`、`query`、`mode` |
 | 变更对照 | `POST /api/benches/{bench}/compare` | `station`、`at`、`apex`、`candidate`、`queries` |
-| 递归回放 | `POST /api/benches/{bench}/replay` | `examples/paced.json` 同格式 |
+| 递归回放 | `POST /api/benches/{bench}/replay` | `examples/paced.json` 同格式；逐跳示例 `GET /api/replay-example` |
 | 交接封存 | `POST /api/benches/{bench}/handoffs` | 与变更对照同格式。`GET .../handoffs/{digest}` 下载 |
 | 重算交接 | `POST /api/verify` | 下载的完整交接件 |
 

@@ -1,6 +1,18 @@
 from .query import Question
 
 MAX_HOPS = 16
+# Alias hops carry their own TTL and are cached independently so that only the
+# expired hop of a chain needs refetching; referral/loop/external results are
+# terminal failures with ttl 0 and never enter the cache.
+CACHEABLE = {"answer", "nodata", "nxdomain", "alias"}
+
+
+def hop_ttl(hop):
+    if "record" in hop:
+        return hop["record"]["ttl"]
+    if "negative_ttl" in hop:
+        return hop["negative_ttl"]
+    return 0
 
 
 def follow(lens, start, question):
@@ -19,7 +31,7 @@ def follow(lens, start, question):
         if "negative_ttl" in result:
             durations.append(result["negative_ttl"])
         if status != "alias":
-            ttl = min(durations) if status in {"answer", "nodata", "nxdomain"} else 0
+            ttl = min(durations) if status in CACHEABLE else 0
             return {"status": status, "hops": hops, "ttl": ttl, "target": current.name}
         current = Question(result["record"]["values"][0], question.kind)
         apex = lens.zone_for(current.name)

@@ -1,7 +1,8 @@
 const labels = {
   answer:'有记录', alias:'别名', nodata:'名称存在，缺该类型', nxdomain:'名称不存在', referral:'引荐子区',
   outside:'区外', alias_loop:'别名成环', external_target:'目标区未装载', hop_limit:'超过跳数上限',
-  before:'基准', after:'候选', same:'一致', evidence:'仅来源证据变化', dns:'DNS 答案变化', hit:'缓存命中', miss:'新取答案',
+  before:'基准', after:'候选', same:'一致', evidence:'仅来源证据变化', dns:'DNS 答案变化',
+  hit:'缓存命中', miss:'新取答案', partial:'部分命中',
 };
 const reasons = {
   exact:'精确名称', wildcard:'通配合成', missing_type:'现有名称缺记录类型', empty_nonterminal:'空非终端',
@@ -17,7 +18,7 @@ export function node(tag, text = '', className = '') {
 
 export function chip(status) {
   const item = node('span', labels[status] || status, 'chip');
-  if (['nxdomain', 'nodata', 'referral', 'dns'].includes(status)) item.dataset.tone = 'attention';
+  if (['nxdomain', 'nodata', 'referral', 'dns', 'partial'].includes(status)) item.dataset.tone = 'attention';
   if (['alias_loop', 'hop_limit', 'outside'].includes(status)) item.dataset.tone = 'error';
   return item;
 }
@@ -112,9 +113,29 @@ export function cacheView(report) {
   const rows = report.events.map(event => {
     const lookup = node('details');
     const summary = node('summary', `${event.query.name} ${event.query.kind}`, 'mono');
-    lookup.append(summary, pathView(event.response));
-    return [String(event.at), event.station, lookup, chip(event.cache), event.source_station,
-      String(event.expires_at), chip(event.response.status)];
+    lookup.append(summary);
+    const path = node('div', '', 'stack');
+    const header = node('header', '', 'timeline-header');
+    header.append(chip(event.cache),
+      node('span', `取数秒 ${event.fetched_at} · 截止秒 ${event.expires_at ?? '不入缓存'} · 剩余 ${event.remaining ?? '—'} 秒`, 'muted mono'));
+    path.append(header);
+    event.segments.forEach((segment, index) => {
+      const hop = segment.hop;
+      const card = node('article', '', 'hop');
+      const head = node('header');
+      head.append(node('h3', `${index + 1}. ${hop.question.name} ${hop.question.kind}`, 'mono'), chip(segment.cache), chip(hop.status));
+      card.append(head);
+      card.append(node('p',
+        `来源站点 ${segment.source_station} · 原始取数秒 ${segment.fetched_at} · 有效期至 ${segment.expires_at ?? '不入缓存'} 秒`, 'mono'));
+      card.append(node('p', `${hop.zone}  序列 ${hop.serial}  ·  ${reasons[hop.reason] ?? ''}`));
+      if (hop.record) card.append(node('code', rrset(hop.record)));
+      if ('negative_ttl' in hop) card.append(node('p', `否定 TTL ${hop.negative_ttl} 秒`));
+      path.append(card);
+    });
+    lookup.append(path);
+    const sources = [...new Set(event.source_stations)];
+    return [String(event.at), event.station, lookup, chip(event.cache), sources.join('、'),
+      event.expires_at === null ? '不入缓存' : String(event.expires_at), chip(event.response.status)];
   });
-  return table(['演练秒', '请求站点', '查询与原始回答', '缓存', '取数站点', '截止秒', '终点状态'], rows);
+  return table(['演练秒', '请求站点', '逐跳观察（来源站点/取数秒/命中/有效期）', '整体缓存', '取数站点', '最早截止秒', '终点状态'], rows);
 }

@@ -20,6 +20,8 @@ def get(database, path):
             return {"benches": list_benches(db)}
         if path == ["example"]:
             return (EXAMPLES / "tideline.json").read_bytes()
+        if path == ["replay-example"]:
+            return (EXAMPLES / "segmented.json").read_bytes()
         if len(path) < 2 or path[0] != "benches":
             raise Missing("未找到接口")
         bench, detail = path[1], path[2:]
