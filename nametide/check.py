@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from .canonical import encode, fingerprint
+from .lab.compare import dns_projection
 from .web.paths import EXAMPLES
 from .web.server import create_server
 
@@ -135,6 +136,60 @@ def handoff(call):
     return "等价矩阵封存稳定，可按内容摘要下载"
 
 
+def combo_statuses(report, index):
+    return {tuple(answer["status"] for answer in combo["answers"])
+            for combo in report["intervals"][index]["combinations"]}
+
+
+def reverify(call, bench, report):
+    count = len(report["probes"])
+    for interval in report["intervals"]:
+        for combo in interval["combinations"]:
+            events = call(f"benches/{bench}/replay", combo["witness"])["events"]
+            got = [dns_projection(event["response"]) for event in events[-count:]]
+            need(got == combo["answers"], "见证回放与组合答案不符")
+
+
+def convergence(call):
+    apex = "vault.tidal.test."
+    edge = [{"name": "edge.vault.tidal.test.", "kind": "A"}, {"name": "edge.vault.tidal.test.", "kind": "AAAA"}]
+    plan = {"station": "shoal", "apex": apex, "window": {"start": 150, "end": 260}, "slots": [120],
+            "warmup": {"stations": ["shoal"], "probes": edge}, "probes": edge}
+    report = call(f"{BENCH}/converge", plan)
+    bounds = [(row["start"], row["end"], row["converged"]) for row in report["intervals"]]
+    need(bounds == [(150, 154, True), (155, 169, False), (170, 260, True)], "潮线收敛区间边界错误")
+    need(combo_statuses(report, 1) == {("answer", "nodata"), ("nxdomain", "nxdomain")},
+         "NXDOMAIN 应按名称同时挡住 A 与 AAAA")
+    per_probe = [{answer["status"] for answer in probe["answers"]} for probe in report["intervals"][1]["per_probe"]]
+    need(per_probe == [{"answer", "nxdomain"}, {"nodata", "nxdomain"}], "各自可能的答案未分别列出")
+    reverify(call, "tideline", report)
+    call("benches", example("converge.json"))
+    logs = [{"name": "logs.vault.tidal.test.", "kind": "A"}, {"name": "logs.vault.tidal.test.", "kind": "AAAA"}]
+    filled = {"station": "shoal", "apex": apex, "window": {"start": 155, "end": 260}, "slots": [120],
+              "warmup": {"stations": ["shoal"], "probes": logs}, "probes": logs}
+    report = call("benches/converge/converge", filled)
+    bounds = [(row["start"], row["end"], row["converged"]) for row in report["intervals"]]
+    need(bounds == [(155, 169, False), (170, 260, True)], "补齐记录样例区间错误")
+    need(combo_statuses(report, 0) == {("answer", "answer"), ("nodata", "answer"), ("answer", "nodata")},
+         "NODATA 只应作用于同类型，单时隙拼不出双重否定")
+    wider = call("benches/converge/converge", {**filled, "slots": [120, 121]})
+    need([(row["start"], row["end"]) for row in wider["intervals"]] == [(155, 169), (170, 170), (171, 260)],
+         "双时隙区间边界错误")
+    need(("nodata", "nodata") in combo_statuses(wider, 0), "两个时隙应能留下双重否定")
+    reverify(call, "converge", report)
+    reverify(call, "converge", wider)
+    report = call(f"{BENCH}/converge", {**plan, "window": {"start": 0, "end": 100000}})
+    work = report["work"]
+    need(work["window_seconds"] == 100001 and work["evaluated_seconds"] == 5, "稀疏事件下不应逐秒求值")
+    need([(row["start"], row["end"], row["converged"]) for row in report["intervals"]]
+         == [(0, 154, True), (155, 169, False), (170, 100000, True)], "十万秒窗口区间不精确")
+    reverify(call, "tideline", report)
+    call(f"{BENCH}/converge", {**plan, "slots": [130, 120]}, 400)
+    call(f"{BENCH}/converge", {**plan, "station": "unknown"}, 400)
+    call(f"{BENCH}/converge", {**plan, "window": {"start": 200, "end": 100}}, 400)
+    return "可能答案按历史联合枚举，见证可回放复验，十万秒窗口按变化点求值"
+
+
 def verify_handoff(call):
     receipt = call(f"{BENCH}/handoffs", comparison(call))
     result = demo_request(lambda other: other("verify", receipt), seed=False)
@@ -149,7 +204,7 @@ def verify_handoff(call):
 
 WORKFLOWS = dict(setup=installation, images=images, publication=publication, authority=authority,
                  delegation=delegation, aliases=aliases, changes=changes, cache=cache, handoff=handoff,
-                 verification=verify_handoff)
+                 verification=verify_handoff, converge=convergence)
 
 
 def demo_request(action, *, seed=True):

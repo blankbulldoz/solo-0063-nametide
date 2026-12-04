@@ -2,6 +2,7 @@ const labels = {
   answer:'有记录', alias:'别名', nodata:'名称存在，缺该类型', nxdomain:'名称不存在', referral:'引荐子区',
   outside:'区外', alias_loop:'别名成环', external_target:'目标区未装载', hop_limit:'超过跳数上限',
   before:'基准', after:'候选', same:'一致', evidence:'仅来源证据变化', dns:'DNS 答案变化', hit:'缓存命中', miss:'新取答案',
+  converged:'已收敛', diverged:'未收敛',
 };
 const reasons = {
   exact:'精确名称', wildcard:'通配合成', missing_type:'现有名称缺记录类型', empty_nonterminal:'空非终端',
@@ -17,7 +18,7 @@ export function node(tag, text = '', className = '') {
 
 export function chip(status) {
   const item = node('span', labels[status] || status, 'chip');
-  if (['nxdomain', 'nodata', 'referral', 'dns'].includes(status)) item.dataset.tone = 'attention';
+  if (['nxdomain', 'nodata', 'referral', 'dns', 'diverged'].includes(status)) item.dataset.tone = 'attention';
   if (['alias_loop', 'hop_limit', 'outside'].includes(status)) item.dataset.tone = 'error';
   return item;
 }
@@ -117,4 +118,49 @@ export function cacheView(report) {
       String(event.expires_at), chip(event.response.status)];
   });
   return table(['演练秒', '请求站点', '查询与原始回答', '缓存', '取数站点', '截止秒', '终点状态'], rows);
+}
+
+function combinationView(report, combo, onReplay) {
+  const card = node('article', '', 'hop');
+  if (combo.unavailable) {
+    card.append(node('p', combo.unavailable, 'muted'));
+    return card;
+  }
+  const head = node('header');
+  for (const answer of combo.answers) head.append(chip(answer.status));
+  card.append(head);
+  combo.answers.forEach((answer, index) => {
+    const probe = report.probes[index];
+    card.append(node('p', `${probe.name} ${probe.kind}`, 'mono'), node('code', JSON.stringify(answer)));
+  });
+  const witness = node('details');
+  witness.append(node('summary', '见证事件 · 可丢回缓存回放复验'));
+  for (const event of combo.witness.events) {
+    witness.append(node('p', `${event.at} ${event.station} ${event.apex} ${event.query.name} ${event.query.kind}`, 'mono'));
+  }
+  const send = node('button', '送入缓存回放复验');
+  send.type = 'button';
+  send.addEventListener('click', () => onReplay(combo.witness.events));
+  witness.append(send);
+  card.append(witness);
+  return card;
+}
+
+export function convergeView(report, onReplay) {
+  const view = node('div', '', 'stack');
+  const work = report.work;
+  view.append(node('p', `窗口 ${work.window_seconds} 秒 · 变化点 ${work.critical_seconds} 个 · 实际求值 ${work.evaluated_seconds} 秒 · 历史峰值 ${work.histories} 种 · 状态扩展 ${work.state_expansions} 次`, 'muted'));
+  for (const interval of report.intervals) {
+    const item = node('details', '', 'result-row');
+    item.open = !interval.converged;
+    const summary = node('summary', `${interval.start} – ${interval.end} 秒 · ${interval.combinations.length} 种答案组合 `);
+    summary.append(chip(interval.converged ? 'converged' : 'diverged'));
+    item.append(summary);
+    const each = interval.per_probe.map(slot =>
+      `${slot.probe.name} ${slot.probe.kind} ∈ {${slot.answers.map(answer => labels[answer.status] || answer.status).join('、')}}`);
+    item.append(node('p', `逐探针可能：${each.join('；')}`, 'muted'));
+    for (const combo of interval.combinations) item.append(combinationView(report, combo, onReplay));
+    view.append(item);
+  }
+  return view;
 }

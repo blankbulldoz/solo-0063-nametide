@@ -17,6 +17,7 @@
       <button type="button" data-view="release">版本与发布</button>
       <button type="button" data-view="compare">候选对照</button>
       <button type="button" data-view="cache">缓存回放</button>
+      <button type="button" data-view="converge">收敛分析</button>
       <button type="button" data-view="handoff">交接核验</button>
     </nav>
     <p id="notice" role="status" hidden></p>
@@ -71,6 +72,24 @@ edge.relay.tidal.test. A</textarea></label>
 180 shoal tidal.test. absent.dock.tidal.test. AAAA
 205 shoal tidal.test. absent.dock.tidal.test. AAAA</textarea></label><button class="primary" type="submit">回放观察</button></form></section>
       <section class="panel"><h2>缓存时间表</h2><div id="cache-results" class="scroll-table" aria-live="polite"></div></section>
+    </section>
+    <section id="converge" class="screen" hidden>
+      <section class="panel"><h2>收敛条件</h2><form id="converge-form" class="stack">
+        <div class="fields compare-fields">
+          <label>验证站点<select name="station" data-stations></select></label>
+          <label>起始权威区<input name="apex" list="known-zones" value="vault.tidal.test." required></label>
+          <label>窗口起始秒<input name="start" type="number" min="0" max="2147483647" value="150" required></label>
+          <label>窗口结束秒<input name="end" type="number" min="0" max="2147483647" value="260" required></label>
+        </div>
+        <label>预热时隙，每行一个可能有人查询的演练秒<textarea name="slots" rows="2" required>120</textarea></label>
+        <label>允许的预热站点，空格分隔<input name="stations" value="shoal" required></label>
+        <label>允许的预热探针，一行一个查询名和类型<textarea name="warmups" rows="2" required>edge.vault.tidal.test. A
+edge.vault.tidal.test. AAAA</textarea></label>
+        <label>验证探针，同秒按此顺序执行<textarea name="queries" rows="2" required>edge.vault.tidal.test. A
+edge.vault.tidal.test. AAAA</textarea></label>
+        <button class="primary" type="submit">分析收敛区间</button>
+      </form></section>
+      <section class="panel"><h2>收敛区间与可能答案</h2><div id="converge-results" class="stack" aria-live="polite"></div></section>
     </section>
     <section id="handoff" class="screen" hidden>
       <section class="panel"><h2>核验输入</h2><form id="verify-form" class="stack"><label>交接件 JSON<textarea name="capsule" rows="9" required></textarea></label><div class="buttons"><button class="primary" type="submit">核验并重算</button><button type="button" id="download">下载当前交接件</button></div></form></section>

@@ -1,5 +1,6 @@
 from nametide.errors import Missing
 from nametide.lab.compare import compare, comparison_input
+from nametide.lab.converge import converge
 from nametide.lab.inspect import observe
 from nametide.lab.install import install
 from nametide.lab.receipt import seal, verify
@@ -55,6 +56,8 @@ def post(database, path, body):
             return compare(comparison_input(db, bench, body))
         if action == "replay":
             return replay(db, bench, body)
+        if action == "converge":
+            return converge(db, bench, body)
         if action == "handoffs":
             receipt = seal(comparison_input(db, bench, body))
             save(db, bench, receipt)
