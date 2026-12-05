@@ -67,6 +67,13 @@
       "consumers": "区视图、值班面板"
     },
     {
+      "id": "adjustment",
+      "path": "nametide/store/adjustment.py",
+      "responsibility": "已排期发布调整",
+      "owned_facts": "撤销/替换整组的预览、相邻对诊断与原子确认",
+      "consumers": "发布页和 HTTP JSON 接口"
+    },
+    {
       "id": "view",
       "path": "nametide/store/view.py",
       "responsibility": "站点时点视图",
@@ -158,6 +165,27 @@
       "steps": [
         "POST /api/benches/{bench}/releases",
         "同批站点都可从各自时间边界看到相应版本"
+      ]
+    },
+    {
+      "id": "adjustment",
+      "name": "撤销或替换已排期发布",
+      "entry": "POST /api/benches/{bench}/preview 与 /adjust",
+      "success": "预览指明相邻事件与未来约定，确认按同一代次和确认秒整组落地",
+      "failure": "不可执行、旧代次、跨过生效秒或竞争时不改变时间线",
+      "module_ids": [
+        "wire",
+        "archive",
+        "timeline",
+        "database",
+        "view",
+        "authority",
+        "adjustment"
+      ],
+      "verification": "python3 -m nametide.check adjustment",
+      "steps": [
+        "POST /api/benches/{bench}/preview",
+        "POST /api/benches/{bench}/adjust"
       ]
     },
     {

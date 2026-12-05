@@ -5,13 +5,14 @@ from nametide.lab.install import install
 from nametide.lab.receipt import seal, verify
 from nametide.lab.replay import replay
 from nametide.store.archive import get_image, inventory, save_image
+from nametide.store.adjustment import apply, preview
 from nametide.store.benches import bench_row, list_benches, station_names
 from nametide.store.handoffs import download, save
 from nametide.store.timeline import publish, timeline
 from nametide.zone.image import read_image
 from .paths import EXAMPLES
 
-WRITES = {"images", "releases", "handoffs"}
+WRITES = {"images", "releases", "handoffs", "adjust"}
 
 
 def get(database, path):
@@ -49,6 +50,10 @@ def post(database, path, body):
             return save_image(db, bench, read_image(body))
         if action == "releases":
             return {"generation": publish(db, bench, body.get("expected"), body.get("releases"))}
+        if action == "preview":
+            return preview(db, bench, body)
+        if action == "adjust":
+            return {"generation": apply(db, bench, body)}
         if action == "observe":
             return observe(db, bench, body)
         if action == "compare":

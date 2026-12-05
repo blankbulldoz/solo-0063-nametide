@@ -62,6 +62,85 @@ def images(call):
     return "等价记录排列指向同一映像，CNAME 所有者冲突被拒绝"
 
 
+def adjustment(call):
+    def seal(serial):
+        base = call(f"{BENCH}/images/{draft(call, 2)}")
+        return call(f"{BENCH}/images", {**base, "serial": serial})["identity"]
+
+    mid, far, alt = seal((1 << 30) - 1), seal(1 << 31), seal(1 << 30)
+    first = call(BENCH)
+    call(f"{BENCH}/releases", {"expected": first["generation"],
+        "releases": [{"station": "shoal", "at": 150, "identity": mid},
+                     {"station": "shoal", "at": 200, "identity": far}]})
+    listed = call(BENCH)
+    need(sorted((row["at"], row["serial"]) for row in listed["releases"]
+                if row["station"] == "shoal" and row["apex"] == APEX) ==
+         [(0, 0xFFFFFFFF), (130, 0), (150, (1 << 30) - 1), (200, 1 << 31)], "调前时间线不符")
+
+    def body(at, changes, expected=listed["generation"]):
+        return {"expected": expected, "at": at, "changes": changes}
+
+    legal = [{"op": "replace", "station": "shoal", "apex": APEX, "at": 130, "identity": draft(call, 1)},
+             {"op": "replace", "station": "shoal", "apex": APEX, "at": 150, "identity": alt},
+             {"op": "revoke", "station": "shoal", "apex": "relay.tidal.test.", "at": 170}]
+    # 撤销中间 150 秒，让 130 秒的 0 与 200 秒的半圈序列相邻。
+    blocked = call(f"{BENCH}/preview", body(129, [{"op": "revoke", "station": "shoal", "apex": APEX, "at": 150}]))
+    issue = blocked["issues"][0]
+    need(not blocked["executable"] and issue["reason"] == "ambiguous"
+         and (issue["pair"]["before"]["at"], issue["pair"]["after"]["at"]) == (130, 200),
+         "撤销后未指出 130/200 秒的半圈差相邻对")
+    need(any(row["at"] == 170 for row in blocked["retained"])
+         and any(entry["future"] for entry in blocked["changes"]), "预览未保留其他已约定发布或未来项")
+    # 换成 2^30 序列后两项都前进；预览逐项给出前驱、后继与未来。
+    fixed = call(f"{BENCH}/preview", body(129, legal))
+    need(fixed["executable"] and all(row["status"] == "ok" for row in fixed["changes"]),
+         "合法替换后整组仍不可执行")
+    need(fixed["changes"][1]["adjacency"]["relation"] == "forward", "替换未重算相邻项")
+    need(any(row["at"] == 200 for row in fixed["retained"]), "预览丢失其他已约定发布")
+    # 同一替换只在一站成立：firth 的 140 秒换成 relay-old 与前驱相等。
+    partial = call(f"{BENCH}/preview", body(129, [
+        {"op": "replace", "station": "firth", "apex": "relay.tidal.test.", "at": 140,
+         "identity": next(row["identity"] for row in call(BENCH)["images"]
+                          if row["apex"] == "relay.tidal.test." and row["serial"] == 80)},
+        {"op": "revoke", "station": "shoal", "apex": APEX, "at": 150}]))
+    need(not partial["executable"]
+         and [(entry["station"], entry["status"]) for entry in partial["changes"]]
+         == [("firth", "blocked"), ("shoal", "ok")], "只在一站成立的替换未分别标注")
+    need(partial["issues"][0]["station"] == "firth" and partial["issues"][0]["reason"] == "equal",
+         "未指明是 firth 的相邻事件导致不可执行")
+    # 不可执行的整组、旧代次和跨过生效秒都不改变时间线。
+    for rejected in (body(129, [{"op": "revoke", "station": "shoal", "apex": APEX, "at": 150}]),
+                     body(129, legal, 1), body(130, legal, listed["generation"])):
+        call(f"{BENCH}/adjust", rejected, 409)
+        need(call(BENCH) == listed, "失败的调整改变了时间线")
+    applied = call(f"{BENCH}/adjust", body(129, legal))
+    after = call(BENCH)
+    need(applied["generation"] == listed["generation"] + 1, "调整未推进代次")
+    shoal_now = sorted((row["at"], row["serial"]) for row in after["releases"]
+                       if row["station"] == "shoal" and row["apex"] == APEX)
+    need(shoal_now == [(0, 0xFFFFFFFF), (130, 1), (150, 1 << 30), (200, 1 << 31)], "替换后序列不符")
+    need(not any(row["at"] == 170 and row["station"] == "shoal" for row in after["releases"]), "撤销项仍在时间线")
+    need(ask(call, at=129, station="shoal")["serial"] == 0xFFFFFFFF, "当前演练秒之前的事件被改动")
+    need(ask(call, at=130, station="shoal")["serial"] == 1, "替换版本未在生效秒服务")
+    need(ask(call, at=170, station="shoal", apex="relay.tidal.test.")["serial"] == 80, "撤销后未回退到前驱")
+    need(ask(call, at=120, station="firth")["serial"] == 0, "其他站点已约定发布被改动")
+    replayed = call(f"{BENCH}/replay", example("paced.json"))["events"]
+    need(replayed[2]["response"]["hops"][0]["serial"] == 1 and replayed[4]["response"]["hops"][0]["serial"] == 1 << 30
+         and replayed[4]["cache"] == "miss", "缓存回放未按调整后的未来时间线读取")
+    need(all(row["at"] <= 129 for row in fixed["preserved"]), "预览把未到点事件当作已生效")
+    # 已生效时点仍能查回同样的区版本：129 秒的探测指向调整前的同一映像。
+    settled = next(row for row in listed["releases"]
+                   if row["station"] == "shoal" and row["at"] == 0 and row["apex"] == APEX)
+    need(ask(call, at=129, station="shoal")["revision"] == settled["identity"], "已生效时点的区版本漂移")
+    # 竞争：预览后别人写入新代次，确认仅凭预览代次不能落地。
+    raced = call(BENCH)
+    call(f"{BENCH}/releases", {"expected": raced["generation"],
+        "releases": [{"station": "firth", "at": 240, "identity": draft(call, 4)}]})
+    call(f"{BENCH}/adjust", body(129, [{"op": "revoke", "station": "firth", "apex": APEX, "at": 120}], raced["generation"]), 409)
+    return ("撤销 150 秒后 130/200 秒成半圈差被预览指明；改用 2^30 序列替换并撤销 170 秒 relay 后"
+            f"整组落地，代次 {applied['generation']}，129 秒仍为 FFFFFFFF、130 秒起为 1")
+
+
 def publication(call):
     before = call(BENCH)
     entry = {"station": "firth", "at": 210, "identity": draft(call, 1)}
@@ -147,9 +226,9 @@ def verify_handoff(call):
     return "空演练库可重算，外层完整性和结果摘要分别校验"
 
 
-WORKFLOWS = dict(setup=installation, images=images, publication=publication, authority=authority,
-                 delegation=delegation, aliases=aliases, changes=changes, cache=cache, handoff=handoff,
-                 verification=verify_handoff)
+WORKFLOWS = dict(setup=installation, images=images, publication=publication, adjustment=adjustment,
+                 authority=authority, delegation=delegation, aliases=aliases, changes=changes, cache=cache,
+                 handoff=handoff, verification=verify_handoff)
 
 
 def demo_request(action, *, seed=True):

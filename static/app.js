@@ -1,6 +1,8 @@
 import {api, pretty} from './api.js';
-import {node, timelineView} from './render.js';
-import {appendReleaseItem, assignOptions, imageOptions, inventoryView, option} from './release.js';
+import {timelineView} from './render.js';
+import {appendReleaseItem, assignOptions, imageOptions, inventoryView} from './release.js';
+import {option, node} from './render.js';
+import {adjustmentView, appendAdjustItem} from './adjust.js';
 import {registerActions} from './actions.js';
 
 const id = key => document.getElementById(key);
@@ -73,6 +75,10 @@ function populate(bench) {
   }
   id('release-items').replaceChildren();
   appendReleaseItem(id('release-items'),bench);
+  id('adjust-items').replaceChildren();
+  appendAdjustItem(id('adjust-items'),bench);
+  id('adjust-panel').elements.expected.value = bench.generation;
+  id('adjust-results').replaceChildren();
   id('images').replaceChildren(inventoryView(bench.images, identity => run(async () => {
     id('image-form').elements.image.value = pretty(await api(`benches/${bench.name}/images/${identity}`));
     id('image-form').elements.image.focus();

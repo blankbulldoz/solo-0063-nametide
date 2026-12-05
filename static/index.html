@@ -42,6 +42,17 @@
         <section class="panel"><h2>封存区版本</h2><form id="image-form" class="stack"><label>区映像 JSON<textarea name="image" rows="11" required></textarea></label><button class="primary" type="submit">封存映像</button></form></section>
         <section class="panel"><h2>追加整批发布</h2><form id="release-form" class="stack"><div id="release-items" class="stack"></div><div class="buttons"><button type="button" id="add-release">增加站点发布项</button><button class="primary" type="submit">确认整批发布</button></div></form></section>
       </div>
+      <details class="panel" id="adjust-panel"><summary>撤销或替换已排期发布（调整）</summary>
+        <div class="stack">
+          <div class="fields adjust-fields">
+            <label>演练秒（当前及之前保持原样）<input name="at" type="number" min="0" max="2147483647" value="130" required></label>
+            <label>预览所用代次<input name="expected" type="number" min="0" max="2147483647" required></label>
+          </div>
+          <div id="adjust-items" class="stack"></div>
+          <div class="buttons"><button type="button" id="add-adjust">增加调整项</button><button type="button" id="preview-adjust" class="primary">预览整组影响</button></div>
+          <div id="adjust-results" aria-live="polite"></div>
+        </div>
+      </details>
       <details class="panel"><summary>导入独立演练</summary><form id="import-form" class="stack"><label>工作区 JSON<textarea name="document" rows="7" required></textarea></label><div class="buttons"><button type="button" id="load-import">填入内置样例</button><button type="submit" class="primary">安装工作区</button></div></form></details>
     </section>
     <section id="compare" class="screen" hidden>

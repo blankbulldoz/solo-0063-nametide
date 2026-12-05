@@ -8,6 +8,12 @@ const reasons = {
   no_synthesis_source:'最接近祖先下无通配来源', zone_cut:'委派边界', outside_zone:'当前区不覆盖此名称',
 };
 
+export function option(value, label = value) {
+  const item = node('option', label);
+  item.value = value;
+  return item;
+}
+
 export function node(tag, text = '', className = '') {
   const item = document.createElement(tag);
   item.textContent = text;

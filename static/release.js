@@ -1,10 +1,4 @@
-import {node, table} from './render.js';
-
-export function option(value, label = value) {
-  const item = node('option', label);
-  item.value = value;
-  return item;
-}
+import {node, option, table} from './render.js';
 
 export function assignOptions(select, options) {
   const previous = select.value;

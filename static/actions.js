@@ -1,6 +1,7 @@
 import {api, asJSON, parseRows, pretty} from './api.js';
 import {cacheView, matrixView, node, pathView} from './render.js';
 import {appendReleaseItem, readReleaseItems} from './release.js';
+import {adjustmentView, appendAdjustItem, readAdjustItems} from './adjust.js';
 
 const id = key => document.getElementById(key);
 const fields = form => Object.fromEntries(new FormData(form));
@@ -47,16 +48,31 @@ export function registerActions(state, run, refresh, show, notify, paintTimeline
     const report = await api('verify',asJSON(data.capsule));
     id('verify-results').replaceChildren(node('p', `摘要及重算一致 · ${report.digest.slice(0,12)}`), matrixView(report.result));
   });
-  submit('image-form', async data => {
-    const result = await api(benchRoute('images'),asJSON(data.image));
-    await refresh(state.bench.name);
-    notify(`已封存 ${result.apex} 序列 ${result.serial} · ${result.identity.slice(0,12)}`);
-  });
   submit('release-form', async () => {
     const result = await api(benchRoute('releases'), {expected:state.bench.generation,releases:readReleaseItems(id('release-items'))});
     await refresh(state.bench.name);
     notify(`整批发布已写入 · 工作区代次 ${result.generation}`);
   });
+  submit('image-form', async data => {
+    const result = await api(benchRoute('images'),asJSON(data.image));
+    await refresh(state.bench.name);
+    notify(`已封存 ${result.apex} 序列 ${result.serial} · ${result.identity.slice(0,12)}`);
+  });
+  id('add-adjust').addEventListener('click', () => appendAdjustItem(id('adjust-items'),state.bench));
+  id('preview-adjust').addEventListener('click', () => run(async () => {
+    const panel = id('adjust-panel');
+    const data = {...Object.fromEntries(new FormData(panel)), changes:readAdjustItems(id('adjust-items'))};
+    const report = await api(benchRoute('preview'), {
+      expected:Number(data.expected), at:Number(data.at), changes:data.changes});
+    id('adjust-results').replaceChildren(adjustmentView(report, async () => {
+      const result = await api(benchRoute('adjust'), {
+        expected:report.generation, at:Number(panel.elements.at.value), changes:data.changes});
+      await refresh(state.bench.name);
+      notify(`调整整组已落地 · 工作区代次 ${result.generation}`);
+    }));
+    if (report.executable) notify('预览可执行；确认将按该代次重新核对整组。');
+    else notify('预览显示整组不可执行，请先改用合法替换。', 'error');
+  }));
   submit('import-form', async data => {
     const result = await api('benches',asJSON(data.document));
     await refresh(result.name);
