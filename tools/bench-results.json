@@ -1,0 +1,336 @@
+{
+  "environment": {
+    "python": "3.11.2",
+    "platform": "linux",
+    "cpu_count": 10
+  },
+  "quick": false,
+  "identity_cost": {
+    "20000": {
+      "image_json_ms": 69.3,
+      "canonical_encode_ms": 22.1,
+      "identity_first_ms": 91.0,
+      "identity_cached_us": 0.709,
+      "body_mib": 1.6
+    },
+    "200000": {
+      "image_json_ms": 848.4,
+      "canonical_encode_ms": 217.7,
+      "identity_first_ms": 1128.1,
+      "identity_cached_us": 0.5,
+      "body_mib": 16.0
+    }
+  },
+  "scales": [
+    {
+      "rrsets": 20000,
+      "shards": 199,
+      "body_json_mib": 1.59,
+      "get_image_parse_ms_median": 133.3,
+      "zone_index_build_ms_median": 18.6,
+      "zone_index_build_ms_min": 17.0,
+      "tree_build_ms_median": 15.9,
+      "lookup_ref_us_median": 3.1,
+      "lookup_ref_us_p99": 7.5,
+      "lookup_tree_us_median": 6.5,
+      "lookup_tree_us_p99": 12.2,
+      "cold_request_ms_median": 276.8,
+      "cold_request_ms_min": 253.6,
+      "cold_view_load_ms_median": 152.2,
+      "cold_ask_build_query_ms_median": 125.1,
+      "index_containers_bytes": {
+        "outer_records_dict": 415152,
+        "inner_kind_dicts_sum": 3680000,
+        "existing_frozenset": 1048792,
+        "cuts_frozenset": 216
+      },
+      "record_graph_bytes_estimate": 12828920
+    },
+    {
+      "rrsets": 200000,
+      "shards": 1999,
+      "body_json_mib": 16.04,
+      "get_image_parse_ms_median": 1654.3,
+      "zone_index_build_ms_median": 299.4,
+      "zone_index_build_ms_min": 294.1,
+      "tree_build_ms_median": 425.7,
+      "lookup_ref_us_median": 3.9,
+      "lookup_ref_us_p99": 11.5,
+      "lookup_tree_us_median": 7.5,
+      "lookup_tree_us_p99": 14.5,
+      "cold_request_ms_median": 3163.5,
+      "cold_request_ms_min": 2902.4,
+      "cold_view_load_ms_median": 1685.5,
+      "cold_ask_build_query_ms_median": 1331.9,
+      "index_containers_bytes": {
+        "outer_records_dict": 7689648,
+        "inner_kind_dicts_sum": 36800000,
+        "existing_frozenset": 8388824,
+        "cuts_frozenset": 216
+      },
+      "record_graph_bytes_estimate": 128423686
+    }
+  ],
+  "rss_workers": [
+    {
+      "scenario": "baseline",
+      "vmrss_mib": 25.5,
+      "vmhwm_mib": 25.5,
+      "maxrss_mib": 662.4,
+      "trace_current_mib": null,
+      "trace_peak_mib": null,
+      "wall_s": 0.0
+    },
+    {
+      "scenario": "s1-20k",
+      "vmrss_mib": 36.9,
+      "vmhwm_mib": 38.6,
+      "maxrss_mib": 662.4,
+      "trace_current_mib": null,
+      "trace_peak_mib": null,
+      "wall_s": 0.05,
+      "records": 20000,
+      "index_outer_dict_bytes": 415152,
+      "existing_set_bytes": 1048792
+    },
+    {
+      "scenario": "fleet30-images",
+      "vmrss_mib": 206.2,
+      "vmhwm_mib": 206.2,
+      "maxrss_mib": 662.4,
+      "trace_current_mib": null,
+      "trace_peak_mib": null,
+      "wall_s": 1.25,
+      "zones": 30,
+      "records": 600000,
+      "retained": "images-only"
+    },
+    {
+      "scenario": "fleet30",
+      "vmrss_mib": 362.2,
+      "vmhwm_mib": 362.2,
+      "maxrss_mib": 662.4,
+      "trace_current_mib": null,
+      "trace_peak_mib": null,
+      "wall_s": 2.07,
+      "zones": 30,
+      "records": 600000,
+      "retained": "images+ZoneIndex"
+    },
+    {
+      "scenario": "s3-200k",
+      "vmrss_mib": 154.8,
+      "vmhwm_mib": 154.8,
+      "maxrss_mib": 662.4,
+      "trace_current_mib": null,
+      "trace_peak_mib": null,
+      "wall_s": 0.81,
+      "delta": 100,
+      "mutable_apply_ms": 0.32
+    },
+    {
+      "scenario": "s1-200k",
+      "vmrss_mib": 139.8,
+      "vmhwm_mib": 147.6,
+      "maxrss_mib": 662.4,
+      "trace_current_mib": null,
+      "trace_peak_mib": null,
+      "wall_s": 0.73,
+      "records": 200000,
+      "index_outer_dict_bytes": 7689648,
+      "existing_set_bytes": 8388824
+    },
+    {
+      "scenario": "fanout-s1-200k",
+      "vmrss_mib": 3343.6,
+      "vmhwm_mib": 3385.8,
+      "maxrss_mib": 3385.8,
+      "trace_current_mib": null,
+      "trace_peak_mib": null,
+      "wall_s": 74.72,
+      "versions": 25,
+      "delta": 100,
+      "rebuild_build_ms_median": 189.6,
+      "retained": 25
+    },
+    {
+      "scenario": "fanout-s2-200k",
+      "vmrss_mib": 164.4,
+      "vmhwm_mib": 164.4,
+      "maxrss_mib": 662.4,
+      "trace_current_mib": null,
+      "trace_peak_mib": null,
+      "wall_s": 1.18,
+      "versions": 25,
+      "delta": 100,
+      "apply_ms_median": 1.502,
+      "apply_ms_max": 4.466,
+      "new_nodes_per_candidate_median": 257.0,
+      "roots_retained": 25
+    }
+  ],
+  "change_cost_200k": {
+    "s1_full_rebuild_ms": 299.4,
+    "s2_apply_100ops_ms_median": 2.546,
+    "s2_apply_100ops_ms_max": 7.7,
+    "s2_new_nodes_per_candidate": 252,
+    "s3_mutate_100ops_ms": 0.31
+  },
+  "equivalence": {
+    "checks": 62400,
+    "mismatches": [],
+    "ent_case": {
+      "apex": "z0.lab.",
+      "chain_owner": "d0.d1.ent.z0.lab."
+    },
+    "tideline_ent_demo": {
+      "rows": [
+        {
+          "query": {
+            "name": "dock.tidal.test.",
+            "kind": "A"
+          },
+          "before": {
+            "status": "nodata",
+            "reason": "empty_nonterminal",
+            "closest": "dock.tidal.test.",
+            "source": "dock.tidal.test."
+          },
+          "after_rebuild": {
+            "status": "answer",
+            "reason": "wildcard",
+            "closest": "tidal.test.",
+            "source": "*.tidal.test.",
+            "record": {
+              "owner": "dock.tidal.test.",
+              "kind": "A",
+              "ttl": 60,
+              "values": [
+                "192.0.2.10"
+              ]
+            }
+          },
+          "tree_matches_ref": true,
+          "incremental_matches_ref": true
+        },
+        {
+          "query": {
+            "name": "missing.dock.tidal.test.",
+            "kind": "A"
+          },
+          "before": {
+            "status": "nxdomain",
+            "reason": "no_synthesis_source",
+            "closest": "dock.tidal.test.",
+            "source": null
+          },
+          "after_rebuild": {
+            "status": "answer",
+            "reason": "wildcard",
+            "closest": "tidal.test.",
+            "source": "*.tidal.test.",
+            "record": {
+              "owner": "missing.dock.tidal.test.",
+              "kind": "A",
+              "ttl": 60,
+              "values": [
+                "192.0.2.10"
+              ]
+            }
+          },
+          "tree_matches_ref": true,
+          "incremental_matches_ref": true
+        },
+        {
+          "query": {
+            "name": "mark.dock.tidal.test.",
+            "kind": "TXT"
+          },
+          "before": {
+            "status": "answer",
+            "reason": "exact",
+            "closest": "mark.dock.tidal.test.",
+            "source": "mark.dock.tidal.test."
+          },
+          "after_rebuild": {
+            "status": "nodata",
+            "reason": "missing_type",
+            "closest": "tidal.test.",
+            "source": "*.tidal.test.",
+            "record": null
+          },
+          "tree_matches_ref": true,
+          "incremental_matches_ref": true
+        },
+        {
+          "query": {
+            "name": "g.dock.tidal.test.",
+            "kind": "A"
+          },
+          "before": {
+            "status": "nxdomain",
+            "reason": "no_synthesis_source",
+            "closest": "dock.tidal.test.",
+            "source": null
+          },
+          "after_rebuild": {
+            "status": "answer",
+            "reason": "wildcard",
+            "closest": "tidal.test.",
+            "source": "*.tidal.test.",
+            "record": {
+              "owner": "g.dock.tidal.test.",
+              "kind": "A",
+              "ttl": 60,
+              "values": [
+                "192.0.2.10"
+              ]
+            }
+          },
+          "tree_matches_ref": true,
+          "incremental_matches_ref": true
+        }
+      ],
+      "old_existing_has_dock": true,
+      "new_existing_has_dock": false
+    }
+  },
+  "concurrency": {
+    "s2_immutable_roots": {
+      "ops": 116746,
+      "ops_per_s": 58373.0,
+      "median_us": 7.8,
+      "p99_us": 22.2,
+      "errors": 0
+    },
+    "s3_locked_mutable": {
+      "ops": 36958,
+      "ops_per_s": 18479.0,
+      "median_us": 10.3,
+      "p99_us": 14187.5
+    }
+  },
+  "e2e_http_20k": {
+    "compare_http_ms_100q": 814.5,
+    "compare_rows": 100,
+    "change_classes": {
+      "dns": 40,
+      "evidence": 60
+    },
+    "handoff_http_ms": 1547.1,
+    "receipt_bytes_mib": 3.22,
+    "receipt_within_8mib": true,
+    "verify_inproc_ms": 461.5,
+    "result_digest_ok": true,
+    "empty_db_verify_http_ms": 947.6,
+    "empty_db_valid": true,
+    "empty_db_result_digest_matches": true,
+    "oversize_body_gate": "connection reset (BrokenPipeError)"
+  },
+  "handoff_size_200k": {
+    "capsule_bytes_mib": 32.5,
+    "limit_mib": 8,
+    "fits": false,
+    "note": "receipt wraps capsule + digest; HTTP body gate and seal() cap both use 8 MiB"
+  }
+}
