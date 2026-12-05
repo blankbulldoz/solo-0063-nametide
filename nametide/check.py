@@ -116,6 +116,37 @@ def changes(call):
     return "同批探针区分可见 DNS 变化与来源证据变化"
 
 
+def sweep(call):
+    def run(suffix, identity):
+        return call(f"{BENCH}/sweep", {"station": "firth", "at": 119, "suffix": suffix,
+                                       "kind": "A", "candidate": identity})
+
+    masked = run("relay.tidal.test.", draft(call, 5))
+    need(masked["coverage"]["masked"]["count"] == 2, "委派仍在时切点下记录变化应列为遮罩")
+    need({row["name"] for row in masked["coverage"]["masked"]["names"]} >=
+         {"ghost.relay.tidal.test.", "ns-a.relay.tidal.test."}, "遮罩说明须点名切点下变化的记录")
+    need("不在覆盖内" in masked["coverage"]["note"], "遮罩时须交代未覆盖的内容")
+    unveiled = run("relay.tidal.test.", draft(call, 6))
+    seen = {(group["kind"], group["name"]) for group in unveiled["differences"]}
+    need(("delegation_removed", "ghost.relay.tidal.test.") in seen, "撤掉委派后其下记录须显现")
+    need(all(group["count"] == 1 or (group["represents"] and "显现" in group["represents"])
+             for group in unveiled["differences"]), "代表更多名称的差异须说明范围")
+    need(all(group["exceptions"] for group in unveiled["differences"]), "每组差异须说明例外")
+    empty = run("mask.mid.tidal.test.", draft(call, 6))
+    need(any(group["kind"] == "empty_nonterminal" for group in empty["differences"]),
+         "新增空非终端须单独成组")
+    need(any(group["count"] > 1 and "未登记" in group["represents"] for group in empty["differences"]),
+         "截断上层通配的从未登记名称须成组出现")
+    no_change = run("tidal.test.", draft(call, 1))
+    need(no_change["differences"] == [] and "未发现" in no_change["coverage"]["note"],
+         "等价父区替换须报告无差异与覆盖范围")
+    call(f"{BENCH}/sweep", {"station": "firth", "at": 119, "suffix": "outside.test.",
+                             "candidate": draft(call, 6)}, 400)
+    call(f"{BENCH}/sweep", {"station": "firth", "at": 119, "suffix": "tidal.test.",
+                             "candidate": "0" * 64}, 404)
+    return "按后缀检查找出新增空非终端与委派撤掉后才显现的差异，并说明遮罩与覆盖范围"
+
+
 def cache(call):
     payload = example("paced.json")
     events = call(f"{BENCH}/replay", payload)["events"]
@@ -148,8 +179,8 @@ def verify_handoff(call):
 
 
 WORKFLOWS = dict(setup=installation, images=images, publication=publication, authority=authority,
-                 delegation=delegation, aliases=aliases, changes=changes, cache=cache, handoff=handoff,
-                 verification=verify_handoff)
+                 delegation=delegation, aliases=aliases, changes=changes, sweep=sweep, cache=cache,
+                 handoff=handoff, verification=verify_handoff)
 
 
 def demo_request(action, *, seed=True):

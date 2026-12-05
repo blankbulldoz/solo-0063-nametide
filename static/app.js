@@ -96,7 +96,8 @@ async function refresh(name) {
   const bench = await api(`benches/${selected}`);
   if (state.bench?.name !== selected) {
     state.current = null;
-    for (const key of ['probe-results','matrix-results','cache-results']) id(key).replaceChildren(node('p','等待执行。','muted'));
+    for (const key of ['probe-results','matrix-results','sweep-results','cache-results'])
+      id(key).replaceChildren(node('p','等待执行。','muted'));
   }
   id('bench').value = selected;
   state.bench = bench;

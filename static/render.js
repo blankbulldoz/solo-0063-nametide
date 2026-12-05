@@ -2,6 +2,7 @@ const labels = {
   answer:'有记录', alias:'别名', nodata:'名称存在，缺该类型', nxdomain:'名称不存在', referral:'引荐子区',
   outside:'区外', alias_loop:'别名成环', external_target:'目标区未装载', hop_limit:'超过跳数上限',
   before:'基准', after:'候选', same:'一致', evidence:'仅来源证据变化', dns:'DNS 答案变化', hit:'缓存命中', miss:'新取答案',
+  wildcard:'通配来源变化', empty_nonterminal:'空非终端变化', delegation_removed:'撤掉委派后显现', delegation_added:'新增委派遮住', delegation_changed:'引荐内容变化', records:'记录变化',
 };
 const reasons = {
   exact:'精确名称', wildcard:'通配合成', missing_type:'现有名称缺记录类型', empty_nonterminal:'空非终端',
@@ -85,6 +86,53 @@ export function matrixView(report) {
     piece.append(item);
   }
   return piece;
+}
+
+function answerNote(answer) {
+  if (answer.referral) return `引荐 → ${answer.referral.cut}`;
+  if (answer.record) return `${answer.record.kind} · ${answer.record.values.join('、')} · TTL ${answer.record.ttl} 秒`;
+  if ('negative_ttl' in answer) return `${reasons[answer.reason] || answer.reason} · 否定 TTL ${answer.negative_ttl} 秒`;
+  return reasons[answer.reason] || answer.reason || '';
+}
+
+export function sweepView(report, onProbe) {
+  const view = node('div', '', 'stack');
+  const counts = report.coverage;
+  view.append(node('p', counts.note, 'muted'));
+  view.append(node('p', `父区 ${report.parent} · 检查后缀 ${report.suffix} · 类型 ${report.kind} · 候选 ${report.candidate.slice(0, 12)}`, 'muted mono'));
+  if (counts.delegations.length) {
+    view.append(node('p', `覆盖委派切点：${counts.delegations.join('、')}`, 'muted mono'));
+  }
+  if (counts.masked.count) {
+    const masked = node('details', '', 'result-row');
+    masked.append(node('summary', `委派仍在时不可见：${counts.masked.count} 个切点下记录在两侧不同`));
+    masked.append(node('p', counts.masked.note, 'muted'));
+    masked.append(node('p', `共 ${counts.masked.count} 个，最多列出 ${counts.masked.names.length} 个。`, 'muted'));
+    masked.append(table(['名称', '切点', '基准（候选不可见）', '候选（撤掉委派后才显现）'],
+      counts.masked.names.map(row => [node('code', row.name), node('code', row.cut),
+        row.before.map(rrset).join(' / ') || '无记录', row.after.map(rrset).join(' / ') || '无记录'])));
+    view.append(masked);
+  }
+  if (!report.differences.length) {
+    view.append(node('p', '本次覆盖范围内未发现普通权威答复的差异。'));
+    return view;
+  }
+  for (const group of report.differences) {
+    const item = node('article', '', 'hop');
+    const head = node('header');
+    head.append(node('h3', `${group.name} ${report.kind}`, 'mono'), chip(group.kind));
+    item.append(head);
+    const button = node('button', '带入权威探测复验');
+    button.type = 'button';
+    button.addEventListener('click', () => onProbe({...report, name:group.name, kind:report.kind}));
+    item.append(node('p', `同组另覆盖 ${group.count - 1} 个名称 · ${group.represents}`));
+    item.append(table(['', '答复', '说明', ''],
+      [['before', group.before, '基准'], ['after', group.after, '候选']].map(([side, answer, label]) => [
+        node('span', labels[side]), chip(answer.status), answerNote(answer), node('span', label, 'muted')])));
+    item.append(node('p', `例外：${group.exceptions}`, 'muted'), button);
+    view.append(item);
+  }
+  return view;
 }
 
 export function timelineView(events, current, onSelect) {

@@ -45,22 +45,39 @@
       <details class="panel"><summary>导入独立演练</summary><form id="import-form" class="stack"><label>工作区 JSON<textarea name="document" rows="7" required></textarea></label><div class="buttons"><button type="button" id="load-import">填入内置样例</button><button type="submit" class="primary">安装工作区</button></div></form></details>
     </section>
     <section id="compare" class="screen" hidden>
-      <section class="panel"><h2>候选与探针</h2><form id="compare-form" class="stack">
-        <div class="fields compare-fields">
-          <label>权威站点<select name="station" data-stations></select></label>
-          <label>演练秒<input name="at" type="number" min="0" max="2147483647" value="119" required></label>
-          <label>起始权威区<input name="apex" list="known-zones" value="tidal.test." required></label>
-          <label>候选区版本<select name="candidate" data-images></select></label>
-        </div>
-        <label>探针，一行一个查询名和类型<textarea name="queries" rows="6" required>www.tidal.test. A
+      <div class="two-panels">
+        <section class="panel"><h2>候选与探针</h2><form id="compare-form" class="stack">
+          <div class="fields compare-fields">
+            <label>权威站点<select name="station" data-stations></select></label>
+            <label>演练秒<input name="at" type="number" min="0" max="2147483647" value="119" required></label>
+            <label>起始权威区<input name="apex" list="known-zones" value="tidal.test." required></label>
+            <label>候选区版本<select name="candidate" data-images></select></label>
+          </div>
+          <label>探针，一行一个查询名和类型<textarea name="queries" rows="6" required>www.tidal.test. A
 new.tidal.test. A
 dock.tidal.test. A
 missing.dock.tidal.test. A
 api.dock.tidal.test. A
 edge.relay.tidal.test. A</textarea></label>
-        <div class="buttons"><button type="submit" class="primary">对照答案</button><button type="submit" name="seal" value="yes">封存交接件</button></div>
-      </form></section>
+          <div class="buttons"><button type="submit" class="primary">对照答案</button><button type="submit" name="seal" value="yes">封存交接件</button></div>
+        </form></section>
+        <section class="panel"><h2>按后缀检查</h2><form id="sweep-form" class="stack">
+          <div class="fields compare-fields">
+            <label>权威站点<select name="station" data-stations></select></label>
+            <label>演练秒<input name="at" type="number" min="0" max="2147483647" value="119" required></label>
+            <label>检查后缀<input name="suffix" value="tidal.test." required></label>
+            <label>类型<select name="kind"><option>A</option><option>AAAA</option><option>CNAME</option><option>NS</option><option>TXT</option></select></label>
+          </div>
+          <div class="fields compare-fields">
+            <label>候选区版本<select name="candidate" data-images></select></label>
+            <label>父区<input name="parent" value="随候选区版本而定" readonly aria-readonly="true"></label>
+          </div>
+          <button class="primary" type="submit">按后缀检查</button>
+          <p class="muted">只替换同一站点、同一秒下该父区的映像，列出选定后缀和类型内的普通权威答复差异。手工填探针的对照入口保持不变。</p>
+        </form></section>
+      </div>
       <section class="panel"><h2>查询对照矩阵</h2><div id="matrix-results" aria-live="polite"></div></section>
+      <section class="panel"><h2>后缀检查结果</h2><div id="sweep-results" aria-live="polite"></div></section>
     </section>
     <section id="cache" class="screen" hidden>
       <section class="panel"><h2>递归观察事件</h2><form id="cache-form" class="stack"><label>每行填写 秒、站点、起始区、名称、类型<textarea name="events" rows="8" required>118 firth tidal.test. www.tidal.test. A

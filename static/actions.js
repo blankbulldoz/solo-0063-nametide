@@ -1,5 +1,5 @@
 import {api, asJSON, parseRows, pretty} from './api.js';
-import {cacheView, matrixView, node, pathView} from './render.js';
+import {cacheView, matrixView, node, pathView, sweepView} from './render.js';
 import {appendReleaseItem, readReleaseItems} from './release.js';
 
 const id = key => document.getElementById(key);
@@ -17,6 +17,14 @@ export function registerActions(state, run, refresh, show, notify, paintTimeline
     });
   }
 
+  function probeAt(target) {
+    for (const key of ['station','apex','at']) probe.elements[key].value = target[key];
+    probe.elements.name.value = target.name;
+    probe.elements.kind.value = target.kind;
+    probe.elements.mode.value = 'authority';
+    show('probe');
+    probe.requestSubmit();
+  }
   submit('probe-form', async data => {
     const selected = location(data);
     const report = await api(benchRoute('observe'), {...selected, mode:data.mode, query:query(data.name,data.kind)});
@@ -37,6 +45,11 @@ export function registerActions(state, run, refresh, show, notify, paintTimeline
       const result = await api(benchRoute('compare'), payload);
       id('matrix-results').replaceChildren(matrixView(result));
     }
+  });
+  submit('sweep-form', async data => {
+    const report = await api(benchRoute('sweep'), {...location(data),
+      candidate:data.candidate, suffix:data.suffix, kind:data.kind});
+    id('sweep-results').replaceChildren(sweepView(report, probeAt));
   });
   submit('cache-form', async data => {
     const events = parseRows(data.events,5).map(([at,station,apex,name,kind]) =>

@@ -88,6 +88,13 @@
       "consumers": "值班工程师与交接件"
     },
     {
+      "id": "sweep",
+      "path": "nametide/lab/sweep.py",
+      "responsibility": "按后缀核对",
+      "owned_facts": "父区替换下的答复差异分组、代表范围与覆盖说明",
+      "consumers": "web/routes、候选对照面板"
+    },
+    {
       "id": "handoff",
       "path": "nametide/lab/receipt.py",
       "responsibility": "交接封存与复核",
@@ -231,6 +238,26 @@
       "steps": [
         "POST /api/benches/{bench}/compare",
         "同批展示基准与候选的 DNS 或来源证据差异"
+      ]
+    },
+    {
+      "id": "sweep",
+      "name": "按后缀检查候选父区",
+      "entry": "POST /api/benches/{bench}/sweep",
+      "success": "找出新增空非终端与委派撤掉后才显现的差异，并交代覆盖范围",
+      "failure": "后缀在父区之外或候选区不在该站点服务时拒绝",
+      "module_ids": [
+        "wire",
+        "view",
+        "tree",
+        "authority",
+        "compare",
+        "sweep"
+      ],
+      "verification": "python3 -m nametide.check sweep",
+      "steps": [
+        "POST /api/benches/{bench}/sweep",
+        "每组差异带可复验名称、代表范围与例外"
       ]
     },
     {

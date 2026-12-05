@@ -4,6 +4,7 @@ from nametide.lab.inspect import observe
 from nametide.lab.install import install
 from nametide.lab.receipt import seal, verify
 from nametide.lab.replay import replay
+from nametide.lab.sweep import sweep, sweep_input
 from nametide.store.archive import get_image, inventory, save_image
 from nametide.store.benches import bench_row, list_benches, station_names
 from nametide.store.handoffs import download, save
@@ -53,6 +54,8 @@ def post(database, path, body):
             return observe(db, bench, body)
         if action == "compare":
             return compare(comparison_input(db, bench, body))
+        if action == "sweep":
+            return sweep(sweep_input(db, bench, body))
         if action == "replay":
             return replay(db, bench, body)
         if action == "handoffs":
