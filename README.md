@@ -37,6 +37,16 @@ python3 -m nametide
 ```bash
 python3 -m compileall -q nametide
 python3 -m nametide.check all
+python3 -m nametide.concurrency          # 双站发布并发验证（临时库 + 回环 HTTP，默认 3 轮）
 ```
+
+`python3 -m nametide.concurrency` 在临时目录里启动空演练实例，全部操作走真实 HTTP 入口，可重复运行且互不污染。每轮构造两个以同一工作区代次开始的双站发布，并让一次 `/replay` 在同一只读事务内跨两站读取：
+
+- 两站各跑两组确实绕开缓存的查询：一组用每站独立查询名（结构上杜绝按 `(apex,name,kind)` 的跨站缓存共享），另一组用 TTL=0 的记录（`ObserverCache` 对 TTL=0 回答不写缓存）；断言同一次回放的四个事件全部 `cache=miss` 且来源站点等于请求站点。
+- 同步点（仅测试进程内的函数包装，不改业务代码）保证第一站读完、第二站未读时发生一次真实写提交；WAL 只读事务持有提交前快照，回放结果与竞态前完整已提交时间线在该刻度的投影逐字一致。
+- 两个同代次发布恰有一个 `200`、一个 `409`，败者事务回滚，时间线只留胜者两站映像；随后的新请求在发布刻度后看到胜者版本，旧代次重试继续被拒。
+- 再以正确新代次提交“第一站合法、第二站序列后退”的批次，断言整批 `409` 回滚，第一站无痕迹、代次不变。
+
+常用参数：`--rounds N` 重复轮数、`--evidence-on-success` 成功也落证据、`--keep-db` 保留每轮 SQLite 库、`--evidence-dir DIR` 指定证据目录。断言失败时退出码非零，把代次、版本指纹、HTTP 载荷、同步点纳秒时间线和复制出的临时库写入证据目录（默认 `.nametide/concurrency-evidence-*`），并打印复跑命令。
 
 工作流验证使用临时 SQLite 和回环 HTTP。持续集成测试套件延后。名称合成与否定 TTL 的背景分别见 RFC 4592 §3 和 RFC 2308 §3，序列回绕见 RFC 1982 §3。如需改变样例，用浏览器导入或复制 `examples/tideline.json`。
